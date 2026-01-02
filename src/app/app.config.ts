@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
-import { LucideAngularModule, UploadCloud, ChevronLeft, ChevronRight, X, Download } from 'lucide-angular';
+import { LucideAngularModule, UploadCloud, ChevronLeft, ChevronRight, X, Download, ShieldCheck } from 'lucide-angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +13,6 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'
     }),
-    importProvidersFrom(LucideAngularModule.pick({ UploadCloud, ChevronLeft, ChevronRight, X, Download }))
+    importProvidersFrom(LucideAngularModule.pick({ UploadCloud, ChevronLeft, ChevronRight, X, Download, ShieldCheck }))
   ]
 };

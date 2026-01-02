@@ -9,16 +9,18 @@ import { Activity } from './types/Activity';
   standalone: true,
   imports: [CommonModule, UploadComponent, WrappedContainerComponent],
   template: `
-    <main class="h-screen w-screen overflow-hidden bg-black font-sans">
-      <app-upload 
-        *ngIf="!activities" 
-        (activitiesLoaded)="onActivitiesLoaded($event)"
-      ></app-upload>
+    <main class="h-screen w-screen overflow-auto bg-black font-sans">
+      @if (!activities) {
+        <app-upload 
+          (activitiesLoaded)="onActivitiesLoaded($event)"
+        ></app-upload>
+      }
       
-      <app-wrapped-container 
-        *ngIf="activities" 
-        [activities]="activities"
-      ></app-wrapped-container>
+      @if (activities) {
+        <app-wrapped-container 
+          [activities]="activities"
+        ></app-wrapped-container>
+      }
     </main>
   `
 })

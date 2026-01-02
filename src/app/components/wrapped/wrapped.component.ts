@@ -22,63 +22,7 @@ interface SlideData {
 
     // ... (existing imports)
 
-    template: `
-    <div #slideContainer class="fixed inset-0 bg-black text-white flex flex-col transition-colors duration-700"
-         [ngClass]="currentSlideData.colorClass">
-      
-      <!-- Progress Bar (hidden during capture if needed, but looks okay to keep) -->
-      <div class="absolute top-0 left-0 right-0 flex p-2 space-x-1 z-20" *ngIf="!isCapturing">
-        <div *ngFor="let slide of slides; let i = index" 
-             class="h-1 flex-1 rounded-full bg-white/30 overflow-hidden">
-          <div class="h-full bg-white transition-all duration-300"
-               [style.width.%]="i < currentIndex ? 100 : (i === currentIndex ? 100 : 0)"
-               [class.animate-progress]="i === currentIndex"></div>
-        </div>
-      </div>
-
-      <!-- Controls (Close and Download) -->
-      <div class="absolute top-8 right-4 z-30 flex gap-2" *ngIf="!isCapturing">
-          <button (click)="downloadSlide()" class="p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
-            <lucide-icon name="download" class="w-6 h-6"></lucide-icon>
-          </button>
-          
-          <button (click)="resetApp()" class="p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
-            <lucide-icon name="x" class="w-6 h-6"></lucide-icon>
-          </button>
-      </div>
-
-      <!-- Slide Content -->
-      <div class="flex-1 relative overflow-hidden" (click)="next()">
-        <app-stat-slide
-          *ngIf="slides.length > 0"
-          [title]="currentSlideData.title"
-          [stat]="currentSlideData.stat"
-          [unit]="currentSlideData.unit"
-          [subtext]="currentSlideData.subtext"
-          [colorClass]="''" 
-        ></app-stat-slide>
-      </div>
-      
-      <!-- Safe Area Bottom (Navigation Hints) -->
-      <div class="h-24 flex items-center justify-between px-8 pb-8 z-20" *ngIf="!isCapturing">
-         <button (click)="prev(); $event.stopPropagation()" 
-                 class="p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition text-white/80"
-                 [class.opacity-0]="currentIndex === 0">
-           <lucide-icon name="chevron-left" class="w-8 h-8"></lucide-icon>
-         </button>
-         
-         <div class="text-sm font-medium tracking-widest opacity-60 uppercase">
-           Garmin Wrapped
-         </div>
-
-         <button (click)="next(); $event.stopPropagation()" 
-                 class="p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition text-white/80"
-                 [class.opacity-0]="currentIndex === slides.length - 1">
-           <lucide-icon name="chevron-right" class="w-8 h-8"></lucide-icon>
-         </button>
-      </div>
-    </div>
-  `,
+    templateUrl: './wrapped.component.html',
     // ... styles
 })
 export class WrappedContainerComponent implements OnInit {
