@@ -21,10 +21,25 @@ program
             const filePath = path.resolve(process.cwd(), options.file);
             const activities = await dataLoader.loadActivities(filePath);
 
-            const activities2025 = activityService.filterByYear(activities, 2025);
-            console.log(`Total activities in 2025: ${activities2025.length}\n`);
+            const configPath = path.resolve(process.cwd(), 'garmin.config.json');
+            let targetYear = 2025; // Default
+            try {
+                // Dynamic require/read to avoid ts compilation strictness on json outside src if not configured
+                const fs = require('fs');
+                const configFile = fs.readFileSync(configPath, 'utf8');
+                const config = JSON.parse(configFile);
+                if (config.targetYear) targetYear = config.targetYear;
+            } catch (e) {
+                console.warn('Could not read garmin.config.json, using default year 2025.');
+            }
 
-            const { stats, unit } = activityService.getStatsByActivityType(activities2025);
+            const activitiesYear = activityService.filterByYear(activities, targetYear);
+            console.log(`Total activities in ${targetYear}: ${activitiesYear.length}`);
+
+            const activeDays = activityService.countActiveDays(activitiesYear);
+            console.log(`Active Days: ${activeDays} (${Math.round(activeDays / 365 * 100)}% of the year)\n`);
+
+            const { stats, unit } = activityService.getStatsByActivityType(activitiesYear);
 
             const table = new Table({
                 head: ['Activity Type', 'Count', `Total Distance`, 'Total Duration']

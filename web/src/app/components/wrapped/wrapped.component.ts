@@ -1,9 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Activity } from '../../types/Activity';
 import { ActivityService } from '../../services/activity.service';
 import { StatSlideComponent } from '../stat-slide/stat-slide.component';
-import { LucideAngularModule, ChevronLeft, ChevronRight, X } from 'lucide-angular';
+import { LucideAngularModule, ChevronLeft, ChevronRight, X, Download } from 'lucide-angular';
+import * as config from '@config';
+import html2canvas from 'html2canvas';
 
 interface SlideData {
     title: string;
@@ -17,12 +19,15 @@ interface SlideData {
     selector: 'app-wrapped-container',
     standalone: true,
     imports: [CommonModule, StatSlideComponent, LucideAngularModule],
+
+    // ... (existing imports)
+
     template: `
-    <div class="fixed inset-0 bg-black text-white flex flex-col transition-colors duration-700"
+    <div #slideContainer class="fixed inset-0 bg-black text-white flex flex-col transition-colors duration-700"
          [ngClass]="currentSlideData.colorClass">
       
-      <!-- Progress Bar -->
-      <div class="absolute top-0 left-0 right-0 flex p-2 space-x-1 z-20">
+      <!-- Progress Bar (hidden during capture if needed, but looks okay to keep) -->
+      <div class="absolute top-0 left-0 right-0 flex p-2 space-x-1 z-20" *ngIf="!isCapturing">
         <div *ngFor="let slide of slides; let i = index" 
              class="h-1 flex-1 rounded-full bg-white/30 overflow-hidden">
           <div class="h-full bg-white transition-all duration-300"
@@ -31,10 +36,16 @@ interface SlideData {
         </div>
       </div>
 
-      <!-- Close Button -->
-      <button (click)="resetApp()" class="absolute top-4 right-4 z-30 p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
-        <lucide-icon name="x" class="w-6 h-6"></lucide-icon>
-      </button>
+      <!-- Controls (Close and Download) -->
+      <div class="absolute top-8 right-4 z-30 flex gap-2" *ngIf="!isCapturing">
+          <button (click)="downloadSlide()" class="p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
+            <lucide-icon name="download" class="w-6 h-6"></lucide-icon>
+          </button>
+          
+          <button (click)="resetApp()" class="p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
+            <lucide-icon name="x" class="w-6 h-6"></lucide-icon>
+          </button>
+      </div>
 
       <!-- Slide Content -->
       <div class="flex-1 relative overflow-hidden" (click)="next()">
@@ -46,11 +57,10 @@ interface SlideData {
           [subtext]="currentSlideData.subtext"
           [colorClass]="''" 
         ></app-stat-slide>
-        <!-- Note: colorClass passed to container div for full background effect -->
       </div>
       
       <!-- Safe Area Bottom (Navigation Hints) -->
-      <div class="h-24 flex items-center justify-between px-8 pb-8 z-20">
+      <div class="h-24 flex items-center justify-between px-8 pb-8 z-20" *ngIf="!isCapturing">
          <button (click)="prev(); $event.stopPropagation()" 
                  class="p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition text-white/80"
                  [class.opacity-0]="currentIndex === 0">
@@ -69,22 +79,52 @@ interface SlideData {
       </div>
     </div>
   `,
-    styles: [`
-    .animate-progress {
-      animation: progress 5s linear forwards; 
-    }
-    /* Simple auto-advance simulation via CSS is tricky without logic sync, keeping it simple for now */
-  `]
+    // ... styles
 })
 export class WrappedContainerComponent implements OnInit {
     @Input() activities: Activity[] = [];
+    @ViewChild('slideContainer') slideContainer!: ElementRef;
 
     slides: SlideData[] = [];
     currentIndex = 0;
+    isCapturing = false;
 
     readonly ChevronLeft = ChevronLeft;
     readonly ChevronRight = ChevronRight;
     readonly X = X;
+    // Download icon is needed but not assigned to a property? 
+    // LucideAngularModule handles registration, but template usage via string name works if registered.
+
+    // ... constructor and ngOnInit
+
+    async downloadSlide() {
+        if (!this.slideContainer) return;
+
+        this.isCapturing = true;
+        // Small delay to let Angular update DOM (hide buttons)
+        await new Promise(resolve => setTimeout(resolve, 50));
+
+        try {
+            const canvas = await html2canvas(this.slideContainer.nativeElement, {
+                scale: 2, // Check for retina display
+                logging: false,
+                useCORS: true,
+                backgroundColor: null // Transparent background if not set, but we have bg classes
+            });
+
+            const link = document.createElement('a');
+            link.download = `garmin-wrapped-${this.currentIndex + 1}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link); // Required for Firefox/some browsers
+            link.click();
+            document.body.removeChild(link);
+        } catch (error) {
+            console.error('Screenshot failed:', error);
+        } finally {
+            this.isCapturing = false;
+        }
+    }
+
 
     constructor(private activityService: ActivityService) { }
 
@@ -93,14 +133,15 @@ export class WrappedContainerComponent implements OnInit {
     }
 
     generateSlides() {
-        // Filter for 2025
-        const activities2025 = this.activityService.filterByYear(this.activities, 2025);
-        const { stats, unit } = this.activityService.getStatsByActivityType(activities2025);
-        const totalActivities = activities2025.length;
+        const targetYear = (config as any).targetYear || 2025;
+
+        // Filter for targetYear
+        const activitiesYear = this.activityService.filterByYear(this.activities, targetYear);
+        const { stats, unit } = this.activityService.getStatsByActivityType(activitiesYear);
+        const totalActivities = activitiesYear.length;
 
         if (totalActivities === 0) {
-            // Handle case with no 2025 activities? 
-            // For now let it show 0.
+            // Handle case with no activities? 
         }
 
         const colors = [
@@ -114,11 +155,22 @@ export class WrappedContainerComponent implements OnInit {
 
         // Slide 1: Intro
         this.slides.push({
-            title: '2025 Wrapped',
+            title: `${targetYear} Wrapped`,
             stat: totalActivities,
             unit: 'Activities',
             subtext: 'You kept moving this year!',
             colorClass: colors[0]
+        });
+
+        // Slide 2: Active Days
+        const activeDays = this.activityService.countActiveDays(activitiesYear);
+        const percent = Math.round(activeDays / 365 * 100);
+        this.slides.push({
+            title: 'Consistency',
+            stat: activeDays,
+            unit: 'Active Days',
+            subtext: `That's ${percent}% of the year!`,
+            colorClass: colors[4] // Orange/Red for intensity/consistency
         });
 
         // Sort stats by duration
@@ -149,11 +201,15 @@ export class WrappedContainerComponent implements OnInit {
         if (distanceStats.length > 0) {
             const distanceStat = distanceStats.reduce((max, curr) => curr[1].totalDistance > max[1].totalDistance ? curr : max, distanceStats[0]);
 
+            const totalDist = distanceStat[1].totalDistance;
+            const marathonDist = unit === 'km' ? 42.195 : 26.219;
+            const marathons = (totalDist / marathonDist).toFixed(1);
+
             this.slides.push({
                 title: 'Furthest Sport',
-                stat: Math.round(distanceStat[1].totalDistance),
+                stat: Math.round(totalDist),
                 unit: unit === 'km' ? 'Kilometers' : 'Miles',
-                subtext: `Running, cycling, or just going places with ${distanceStat[0]}.`,
+                subtext: `That's ${marathons} times a marathon!`,
                 colorClass: colors[2]
             });
         }
@@ -172,7 +228,7 @@ export class WrappedContainerComponent implements OnInit {
         // Final Slide
         this.slides.push({
             title: 'See you next year',
-            stat: '2026',
+            stat: targetYear + 1,
             unit: '',
             subtext: 'Keep pushing your limits.',
             colorClass: colors[5]

@@ -21,6 +21,19 @@ export class ActivityService {
         });
     }
 
+    countActiveDays(activities: Activity[]): number {
+        const uniqueDays = new Set<string>();
+        for (const activity of activities) {
+            const dateStr = activity['Datum'] || activity['Date'];
+            if (dateStr) {
+                // Assumes 'YYYY-MM-DD HH:mm:ss' format, extract 'YYYY-MM-DD'
+                const day = dateStr.split(' ')[0];
+                uniqueDays.add(day);
+            }
+        }
+        return uniqueDays.size;
+    }
+
     getStatsByActivityType(activities: Activity[]): { stats: Record<string, { count: number; totalDistance: number; totalDuration: number }>; unit: string } {
         const stats: Record<string, { count: number; totalDistance: number; totalDuration: number }> = {};
 
