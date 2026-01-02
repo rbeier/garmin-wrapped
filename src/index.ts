@@ -21,10 +21,10 @@ program
             const filePath = path.resolve(process.cwd(), options.file);
             const activities = await dataLoader.loadActivities(filePath);
 
-            const count = activityService.countActivitiesByYear(activities, 2025);
-            console.log(`Total activities in 2025: ${count}\n`);
+            const activities2025 = activityService.filterByYear(activities, 2025);
+            console.log(`Total activities in 2025: ${activities2025.length}\n`);
 
-            const { stats, unit } = activityService.getStatsByActivityType(activities);
+            const { stats, unit } = activityService.getStatsByActivityType(activities2025);
 
             const table = new Table({
                 head: ['Activity Type', 'Count', `Total Distance`, 'Total Duration']

@@ -2,6 +2,10 @@ import { Activity } from '../types/Activity';
 
 export class ActivityService {
     countActivitiesByYear(activities: Activity[], year: number): number {
+        return this.filterByYear(activities, year).length;
+    }
+
+    filterByYear(activities: Activity[], year: number): Activity[] {
         return activities.filter(activity => {
             // Handle German 'Datum' or English 'Date'
             const dateStr = activity['Datum'] || activity['Date'];
@@ -10,7 +14,7 @@ export class ActivityService {
             // Parse the date. The format seems to be YYYY-MM-DD HH:mm:ss based on the CSV sample.
             const activityDate = new Date(dateStr);
             return activityDate.getFullYear() === year;
-        }).length;
+        });
     }
 
     getStatsByActivityType(activities: Activity[]): { stats: Record<string, { count: number; totalDistance: number; totalDuration: number }>; unit: string } {
