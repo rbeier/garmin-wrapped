@@ -4,7 +4,7 @@ import { Activity } from '../../types/Activity';
 import { ActivityService } from '../../services/activity.service';
 import { StatSlideComponent } from '../stat-slide/stat-slide.component';
 import { LucideAngularModule, ChevronLeft, ChevronRight, X, Download } from 'lucide-angular';
-import * as config from '@config';
+import * as config from '../../../app.config.json';
 import html2canvas from 'html2canvas';
 
 interface SlideData {
