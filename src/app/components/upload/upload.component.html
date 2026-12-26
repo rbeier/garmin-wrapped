@@ -1,64 +1,245 @@
-<div class="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 py-10">
-    <div class="text-center mb-10 space-y-2 max-w-md animate-fade-in-up">
-        <div class="space-y-1">
-            <h1
-                class="text-4xl md:text-5xl font-black text-white tracking-tight bg-gradient-to-r from-emerald-400 to-cyan-500 bg-clip-text text-transparent">
-                Garmin Wrapped 2025
-            </h1>
-            <p class="text-slate-500 font-bold text-xs uppercase tracking-[0.2em]">
-                (inofficial)
-            </p>
-        </div>
+@let tr = i18n.t();
+@let currentLang = i18n.lang();
+@let errMsg = getErrorMessage();
 
+<div class="upload-shell relative min-h-screen w-full overflow-x-clip flex flex-col justify-between">
+  <!-- Subtle topographic contour lines background -->
+  <svg
+    class="topo-bg pointer-events-none fixed inset-0 w-full h-full"
+    viewBox="0 0 1440 900"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    aria-hidden="true"
+  >
+    <g stroke="#111312" stroke-opacity="0.065" stroke-width="1.2">
+      <path d="M-80 760 C 180 650, 320 820, 560 720 C 780 630, 950 510, 1210 560 C 1340 585, 1440 530, 1540 490" />
+      <path d="M-80 680 C 160 570, 340 730, 570 630 C 800 530, 960 410, 1220 465 C 1350 490, 1450 440, 1540 400" />
+      <path d="M-60 590 C 190 480, 350 630, 590 535 C 830 440, 980 315, 1240 370 C 1365 395, 1455 345, 1540 310" />
+      <path d="M-40 495 C 220 390, 390 520, 620 435 C 860 345, 1020 225, 1265 275 C 1380 300, 1460 250, 1540 220" />
+      <path d="M120 385 C 340 300, 480 405, 690 330 C 900 255, 1060 145, 1300 185 C 1410 205, 1475 160, 1540 135" />
+      <path d="M360 265 C 530 205, 660 280, 840 215 C 1010 155, 1140 75, 1360 105" />
+      <ellipse cx="1140" cy="240" rx="220" ry="96" transform="rotate(-14 1140 240)" />
+      <ellipse cx="1140" cy="240" rx="145" ry="60" transform="rotate(-14 1140 240)" />
+      <ellipse cx="1140" cy="240" rx="72" ry="28" transform="rotate(-14 1140 240)" />
+    </g>
+  </svg>
+
+  <!-- Editorial Masthead -->
+  <header class="relative z-10 w-full border-b border-[#111312]/15">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-2.5 h-2.5 bg-[#c2410c]" aria-hidden="true"></span>
+        <span class="font-mono-tech text-xs font-bold tracking-[0.16em] uppercase text-[#111312]">
+          Garmin Wrapped
+        </span>
+        <span class="text-[#111312]/30" aria-hidden="true">/</span>
+        <span class="font-mono-tech text-xs font-medium tracking-[0.12em] uppercase text-[#4a4d49]">
+          {{ tr.edition }} {{ targetYear }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <p class="hidden sm:block font-mono-tech text-xs tracking-[0.06em] text-[#4a4d49]">
+          {{ tr.localProcessing }}
+        </p>
+
+        <!-- Crisp Editorial DE / EN Toggle -->
         <div
-            class="flex items-center justify-center gap-2 text-slate-400 text-xs bg-slate-800/50 p-2 rounded-full border border-slate-700/50 w-fit mx-auto mt-4">
-            <lucide-icon name="shield-check" class="w-4 h-4 text-emerald-400"></lucide-icon>
-            <span>100% Local Processing. No data leaves your device.</span>
+          role="group"
+          [attr.aria-label]="tr.languageSwitchAria"
+          class="inline-flex border border-[#111312] bg-[#faf8f3]"
+        >
+          <button
+            type="button"
+            (click)="setLanguage('de')"
+            [attr.aria-pressed]="currentLang === 'de'"
+            class="min-w-[40px] min-h-[32px] px-2.5 py-1 font-mono-tech text-xs font-bold tracking-[0.12em] transition-colors"
+            [class]="currentLang === 'de' ? 'bg-[#111312] text-[#faf8f3]' : 'text-[#111312] hover:bg-[#111312]/10'"
+          >
+            DE
+          </button>
+          <button
+            type="button"
+            (click)="setLanguage('en')"
+            [attr.aria-pressed]="currentLang === 'en'"
+            class="min-w-[40px] min-h-[32px] px-2.5 py-1 font-mono-tech text-xs font-bold tracking-[0.12em] border-l border-[#111312] transition-colors"
+            [class]="currentLang === 'en' ? 'bg-[#111312] text-[#faf8f3]' : 'text-[#111312] hover:bg-[#111312]/10'"
+          >
+            EN
+          </button>
         </div>
+      </div>
     </div>
-    <div class="w-full max-w-md bg-slate-800 rounded-3xl p-10 text-center border-4 border-dashed transition-all duration-300 cursor-pointer group"
-        [ngClass]="{'border-emerald-500 bg-slate-700': isDragging, 'border-slate-600 hover:border-slate-500': !isDragging}"
-        (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
-        (click)="fileInput.click()">
-        <div class="flex flex-col items-center justify-center space-y-6">
-            <lucide-icon name="upload-cloud" class="text-slate-400 group-hover:text-white transition-colors h-16 w-16"
-                [ngClass]="{'text-emerald-400': isDragging}"></lucide-icon>
+  </header>
 
+  <!-- Main Editorial Split -->
+  <div class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex items-center">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <!-- Left: Poster Headline & Spec Strip -->
+      <section class="lg:col-span-7 flex flex-col justify-between space-y-8 lg:pt-2">
+        <div class="space-y-5">
+          <p class="font-mono-tech text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
+            {{ tr.eyebrowRecap }}
+          </p>
+
+          <h1 class="display-title font-bold tracking-[-0.035em] text-[#111312]">
+            {{ tr.headlinePrefix }} <span class="text-[#c2410c]">{{ targetYear }}</span>,<br />
+            {{ tr.headlineSuffix }}
+          </h1>
+
+          <p class="lead-copy text-base sm:text-lg text-[#373a36] max-w-[46ch]">
+            {{ tr.leadCopy }}
+          </p>
+        </div>
+
+        <!-- Swiss Poster Spec Table -->
+        <dl class="grid grid-cols-3 border-t border-b border-[#111312]/20 divide-x divide-[#111312]/15">
+          <div class="py-4 pr-3 sm:pr-5">
+            <dt class="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#4a4d49]">
+              {{ tr.specScreens }}
+            </dt>
+            <dd class="mt-1 text-xl sm:text-2xl font-bold text-[#111312] tabular-nums">
+              13
+            </dd>
+          </div>
+          <div class="py-4 px-3 sm:px-5">
+            <dt class="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#4a4d49]">
+              {{ tr.specExportFormat }}
+            </dt>
+            <dd class="mt-1 text-xl sm:text-2xl font-bold text-[#111312] tabular-nums">
+              9:16 PNG
+            </dd>
+          </div>
+          <div class="py-4 pl-3 sm:pl-5">
+            <dt class="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#4a4d49]">
+              {{ tr.specServerUploads }}
+            </dt>
+            <dd class="mt-1 text-xl sm:text-2xl font-bold text-[#111312] tabular-nums">
+              0 KB
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Right: Tactile Drop Surface + Manual Instructions -->
+      <div class="lg:col-span-5 space-y-6">
+        <section
+          aria-labelledby="upload-card-heading"
+          class="drop-card bg-[#faf8f3] border-[1.5px] transition-colors duration-150"
+          [class]="isDragging() ? 'border-[#c2410c] bg-[#fff4ed]' : 'border-[#111312]'"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          <!-- Instrument header bar -->
+          <div class="px-5 py-3 border-b border-[#111312]/15 flex items-center justify-between gap-2">
+            <span class="font-mono-tech text-[11px] font-bold uppercase tracking-[0.14em] text-[#4a4d49]">
+              {{ tr.inputLabel }}
+            </span>
+            <span class="font-mono-tech text-[11px] font-medium text-[#4a4d49]">
+              DE · EN
+            </span>
+          </div>
+
+          <div class="p-6 sm:p-7 space-y-6">
             <div class="space-y-2">
-                <h3 class="text-2xl font-bold text-white">Upload Activities</h3>
-                <p class="text-slate-400">Drag & drop your Garmin CSV here</p>
+              <h2 id="upload-card-heading" class="text-2xl font-bold tracking-tight text-[#111312]">
+                @if (isDragging()) {
+                  {{ tr.dropRelease }}
+                } @else {
+                  {{ tr.dropPrompt }}
+                }
+              </h2>
+              <p class="text-sm text-[#4a4d49]">
+                {{ tr.dropHint }}
+              </p>
             </div>
 
-            <button
-                class="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-full transition-colors">
-                Select File
-            </button>
-        </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                (click)="fileInput.click()"
+                class="cta-btn min-h-[48px] px-6 py-3 bg-[#111312] hover:bg-[#c2410c] text-[#faf8f3] font-bold text-sm tracking-wide inline-flex items-center gap-3 transition-colors duration-150"
+              >
+                <span>{{ tr.chooseFile }}</span>
+                <span class="font-mono-tech text-base leading-none" aria-hidden="true">→</span>
+              </button>
 
-        <input #fileInput type="file" accept=".csv" class="hidden" (change)="onFileSelected($event)">
+              <span class="font-mono-tech text-xs text-[#4a4d49]">
+                {{ tr.csvOnly }}
+              </span>
+            </div>
+
+            <input
+              #fileInput
+              id="garmin-csv-input"
+              type="file"
+              accept=".csv"
+              class="visually-hidden"
+              [attr.aria-label]="tr.chooseFileAria"
+              (change)="onFileSelected($event)"
+            />
+
+            @if (errMsg) {
+              <div
+                role="alert"
+                class="flex items-start gap-2.5 p-3.5 bg-[#fff1f0] border border-[#b91c1c] text-[#991b1b] text-sm font-medium"
+              >
+                <span class="font-mono-tech font-bold shrink-0" aria-hidden="true">!</span>
+                <span>{{ errMsg }}</span>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Clean Technical Manual Instructions -->
+        <section aria-labelledby="export-steps-heading" class="pt-1">
+          <h2
+            id="export-steps-heading"
+            class="font-mono-tech text-xs font-bold uppercase tracking-[0.14em] text-[#111312] mb-3"
+          >
+            {{ tr.howToExport }}
+          </h2>
+
+          <ol class="divide-y divide-[#111312]/12 border-t border-b border-[#111312]/15 text-sm text-[#2d302c]">
+            <li class="py-2.5 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">01</span>
+              <span>
+                {{ tr.step1Prefix }}
+                <a
+                  href="https://connect.garmin.com/modern/activities"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-bold text-[#111312] underline decoration-[#c2410c] decoration-2 underline-offset-4 hover:text-[#c2410c]"
+                >
+                  {{ tr.step1Link }}
+                </a>
+                {{ tr.step1Suffix }}
+              </span>
+            </li>
+            <li class="py-2.5 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">02</span>
+              <span>{{ tr.step2 }}</span>
+            </li>
+            <li class="py-2.5 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">03</span>
+              <span>{{ tr.step3Prefix }} <strong>{{ tr.step3Strong }}</strong>{{ tr.step3Suffix }}</span>
+            </li>
+            <li class="py-2.5 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">04</span>
+              <span>{{ tr.step4 }}</span>
+            </li>
+          </ol>
+        </section>
+      </div>
     </div>
+  </div>
 
-    @if (error) {
-    <p class="mt-4 text-red-400 font-medium animate-pulse">{{ error }}</p>
-    }
-
-    <div class="mt-8 max-w-md w-full space-y-4 text-slate-400 text-sm">
-        <h4 class="text-white font-semibold text-lg">How to get your data:</h4>
-        <ol class="list-decimal list-inside space-y-2">
-            <li>
-                Go to
-                <a href="https://connect.garmin.com/modern/activities" target="_blank"
-                    class="text-emerald-400 hover:text-emerald-300 underline">Garmin Activities</a>
-            </li>
-            <li>
-                Open the page on a <strong>Desktop computer</strong> (or use Desktop mode on mobile).
-            </li>
-            <li>
-                Scroll down to the beginning of the year to load all activities.
-            </li>
-            <li>
-                Click the <strong>"Export CSV"</strong> button on the top right.
-            </li>
-        </ol>
+  <!-- Minimal Colophon Footer -->
+  <footer class="relative z-10 w-full border-t border-[#111312]/15">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[#4a4d49]">
+      <span>{{ tr.footerDisclaimer }}</span>
+      <span>{{ tr.footerExportInfo }}</span>
     </div>
+  </footer>
 </div>

@@ -1,33 +1,33 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UploadComponent } from './components/upload/upload.component';
 import { WrappedContainerComponent } from './components/wrapped/wrapped.component';
 import { Activity } from './types/Activity';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, UploadComponent, WrappedContainerComponent],
+  imports: [UploadComponent, WrappedContainerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="h-screen w-screen overflow-auto bg-black font-sans">
-      @if (!activities) {
-        <app-upload 
-          (activitiesLoaded)="onActivitiesLoaded($event)"
-        ></app-upload>
-      }
-      
-      @if (activities) {
-        <app-wrapped-container 
-          [activities]="activities"
-        ></app-wrapped-container>
+    <main class="min-h-screen w-full bg-[#f3efe6] text-[#111312]">
+      @if (!activities()) {
+        <app-upload (activitiesLoaded)="onActivitiesLoaded($event)" />
+      } @else {
+        <app-wrapped-container
+          [activities]="activities()!"
+          (resetRequested)="onReset()"
+        />
       }
     </main>
-  `
+  `,
 })
 export class AppComponent {
-  activities: Activity[] | null = null;
+  readonly activities = signal<Activity[] | null>(null);
 
-  onActivitiesLoaded(activities: Activity[]) {
-    this.activities = activities;
+  onActivitiesLoaded(activities: Activity[]): void {
+    this.activities.set(activities);
+  }
+
+  onReset(): void {
+    this.activities.set(null);
   }
 }

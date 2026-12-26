@@ -1,66 +1,97 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { CsvService } from '../../services/csv.service';
+import { AppLanguage, I18nService } from '../../services/i18n.service';
 import { Activity } from '../../types/Activity';
-import { LucideAngularModule, UploadCloud, ShieldCheck } from 'lucide-angular';
+import config from '../../../app.config.json';
+
+interface AppConfig {
+  targetYear?: number;
+}
 
 @Component({
   selector: 'app-upload',
-  standalone: true,
-  imports: [CommonModule, LucideAngularModule],
-  templateUrl: './upload.component.html'
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './upload.component.html',
+  styleUrl: './upload.component.css',
 })
 export class UploadComponent {
-  @Output() activitiesLoaded = new EventEmitter<Activity[]>();
-  isDragging = false;
-  error = '';
-  readonly UploadCloud = UploadCloud;
-  readonly ShieldCheck = ShieldCheck;
+  private readonly csvService = inject(CsvService);
+  readonly i18n = inject(I18nService);
 
-  constructor(private csvService: CsvService) { }
+  readonly activitiesLoaded = output<Activity[]>();
+  readonly isDragging = signal(false);
+  readonly errorKey = signal<'notCsv' | 'noActivities' | 'parseFailed' | null>(null);
+  readonly customError = signal('');
+  readonly targetYear = (config as AppConfig).targetYear ?? 2026;
 
-  onDragOver(event: DragEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.isDragging = true;
+  setLanguage(lang: AppLanguage): void {
+    this.i18n.setLanguage(lang);
   }
 
-  onDragLeave(event: DragEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.isDragging = false;
+  getErrorMessage(): string {
+    const key = this.errorKey();
+    if (!key) return this.customError();
+    const tr = this.i18n.t();
+    switch (key) {
+      case 'notCsv':
+        return tr.errNotCsv;
+      case 'noActivities':
+        return tr.errNoActivities;
+      case 'parseFailed':
+        return tr.errParseFailed;
+    }
   }
 
-  onDrop(event: DragEvent) {
+  onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    this.isDragging = false;
+    this.isDragging.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(false);
 
     if (event.dataTransfer?.files.length) {
-      this.processFile(event.dataTransfer.files[0]);
+      void this.processFile(event.dataTransfer.files[0]);
     }
   }
 
-  onFileSelected(event: Event) {
+  onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files?.length) {
-      this.processFile(input.files[0]);
+      void this.processFile(input.files[0]);
+      input.value = '';
     }
   }
 
-  async processFile(file: File) {
-    this.error = '';
+  async processFile(file: File): Promise<void> {
+    this.errorKey.set(null);
+    this.customError.set('');
     try {
-      if (!file.name.endsWith('.csv')) {
-        throw new Error('Please upload a CSV file.');
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        this.errorKey.set('notCsv');
+        return;
       }
       const activities = await this.csvService.parse(file);
       if (activities.length === 0) {
-        throw new Error('No activities found in CSV.');
+        this.errorKey.set('noActivities');
+        return;
       }
       this.activitiesLoaded.emit(activities);
-    } catch (err: any) {
-      this.error = err.message || 'Failed to parse file.';
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message) {
+        this.customError.set(err.message);
+      } else {
+        this.errorKey.set('parseFailed');
+      }
     }
   }
 }

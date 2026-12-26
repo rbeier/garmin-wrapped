@@ -1,60 +1,200 @@
-<div #slideContainer class="fixed inset-0 bg-black text-white flex flex-col transition-colors duration-700"
-    [ngClass]="currentSlideData.colorClass">
+@let activeSlide = currentSlide();
+@let allSlides = slides();
+@let idx = currentIndex();
+@let exporting = isExporting();
+@let progress = exportProgress();
+@let tr = i18n.t();
+@let currentLang = i18n.lang();
 
-    <!-- Progress Bar (hidden during capture if needed, but looks okay to keep) -->
-    @if (!isCapturing) {
-    <div class="absolute top-0 left-0 right-0 flex p-2 space-x-1 z-20">
-        @for (slide of slides; track slide; let i = $index) {
-        <div class="h-1 flex-1 rounded-full bg-white/30 overflow-hidden">
-            <div class="h-full bg-white transition-all duration-300"
-                [style.width.%]="i < currentIndex ? 100 : (i === currentIndex ? 100 : 0)"
-                [class.animate-progress]="i === currentIndex"></div>
-        </div>
+@if (activeSlide) {
+  <div
+    class="fixed inset-0 z-10 text-white flex flex-col transition-colors duration-500"
+    [class]="activeSlide.gradientClass"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
+    <!-- Live region for screen readers when switching slides or finishing export -->
+    <div class="visually-hidden" aria-live="polite" aria-atomic="true">
+      {{ slideAnnouncement() }}
+    </div>
+
+    <!-- Top Progress Navigation -->
+    <header class="relative z-30 flex flex-col gap-2 px-3 pt-3 sm:px-5 sm:pt-4">
+      <nav [attr.aria-label]="tr.slidesNavAria" class="flex items-center gap-1">
+        @for (slide of allSlides; track slide.id; let i = $index) {
+          <button
+            type="button"
+            (click)="goTo(i)"
+            [disabled]="exporting"
+            [attr.aria-label]="tr.goToSlideAria(i + 1, allSlides.length, slide.title)"
+            [attr.aria-current]="i === idx ? 'step' : null"
+            class="flex-1 py-2.5 flex items-center group cursor-pointer focus-visible:rounded disabled:cursor-wait"
+          >
+            <span class="h-1.5 w-full rounded-full bg-white/25 overflow-hidden block">
+              <span
+                class="block h-full rounded-full transition-all duration-300"
+                [class]="i === idx ? 'bg-white' : i < idx ? 'bg-white/80' : 'bg-transparent'"
+                [style.width.%]="i <= idx ? 100 : 0"
+              ></span>
+            </span>
+          </button>
         }
-    </div>
-    }
+      </nav>
 
-    <!-- Controls (Close and Download) -->
-    @if (!isCapturing) {
-    <div class="absolute top-8 right-4 z-30 flex gap-2">
-        <button (click)="downloadSlide()"
-            class="p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
-            <lucide-icon name="download" class="w-6 h-6"></lucide-icon>
-        </button>
+      <!-- Action Controls -->
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-semibold tracking-[0.16em] uppercase text-white/75 tabular-nums">
+            {{ idx + 1 }} / {{ allSlides.length }}
+          </span>
 
-        <button (click)="resetApp()"
-            class="p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
-            <lucide-icon name="x" class="w-6 h-6"></lucide-icon>
-        </button>
-    </div>
-    }
+          <div
+            role="group"
+            [attr.aria-label]="tr.languageSwitchAria"
+            class="inline-flex rounded-full bg-black/30 border border-white/15 p-0.5"
+          >
+            <button
+              type="button"
+              (click)="setLanguage('de')"
+              [disabled]="exporting"
+              [attr.aria-pressed]="currentLang === 'de'"
+              class="min-w-[32px] min-h-[28px] px-2 rounded-full text-[11px] font-bold tracking-wider transition-colors"
+              [class]="currentLang === 'de' ? 'bg-white text-slate-950' : 'text-white/80 hover:text-white'"
+            >
+              DE
+            </button>
+            <button
+              type="button"
+              (click)="setLanguage('en')"
+              [disabled]="exporting"
+              [attr.aria-pressed]="currentLang === 'en'"
+              class="min-w-[32px] min-h-[28px] px-2 rounded-full text-[11px] font-bold tracking-wider transition-colors"
+              [class]="currentLang === 'en' ? 'bg-white text-slate-950' : 'text-white/80 hover:text-white'"
+            >
+              EN
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          @if (idx === allSlides.length - 1) {
+            <button
+              type="button"
+              (click)="goTo(0)"
+              [disabled]="exporting"
+              [attr.aria-label]="tr.replayAria"
+              class="min-h-[40px] px-3 py-2 rounded-full bg-black/30 hover:bg-black/50 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            >
+              <lucide-icon name="rotate-ccw" class="w-4 h-4" aria-hidden="true"></lucide-icon>
+              <span class="hidden sm:inline">{{ tr.replay }}</span>
+            </button>
+          }
+
+          <button
+            type="button"
+            (click)="downloadAllSlides()"
+            [disabled]="exporting"
+            [attr.aria-busy]="progress?.mode === 'all' ? 'true' : null"
+            [attr.aria-label]="tr.downloadAllAria"
+            class="min-h-[40px] px-3.5 py-2 rounded-full bg-black/30 hover:bg-black/50 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-wait"
+          >
+            <lucide-icon name="folder-down" class="w-4 h-4 shrink-0" aria-hidden="true"></lucide-icon>
+            @if (progress?.mode === 'all') {
+              <span class="tabular-nums">{{ tr.exportingProgress(progress!.current, progress!.total) }}</span>
+            } @else {
+              <span>{{ tr.downloadAll }}</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            (click)="downloadSlide()"
+            [disabled]="exporting"
+            [attr.aria-busy]="progress?.mode === 'single' ? 'true' : null"
+            [attr.aria-label]="tr.saveStoryAria"
+            class="min-h-[40px] px-3 py-2 rounded-full bg-black/30 hover:bg-black/50 border border-white/15 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-wait"
+          >
+            <lucide-icon name="download" class="w-4 h-4 shrink-0" aria-hidden="true"></lucide-icon>
+            @if (progress?.mode === 'single') {
+              <span>{{ tr.saving }}</span>
+            } @else {
+              <span class="hidden sm:inline">{{ tr.saveStory }}</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            (click)="resetApp()"
+            [disabled]="exporting"
+            [attr.aria-label]="tr.uploadAnotherAria"
+            class="min-w-[40px] min-h-[40px] p-2 rounded-full bg-black/30 hover:bg-black/50 border border-white/15 text-white inline-flex items-center justify-center transition-colors disabled:opacity-50"
+          >
+            <lucide-icon name="x" class="w-5 h-5" aria-hidden="true"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </header>
 
     <!-- Slide Content -->
-    <div class="flex-1 relative overflow-hidden" (click)="next()">
-        @if (slides.length > 0) {
-        <app-stat-slide [title]="currentSlideData.title" [stat]="currentSlideData.stat" [unit]="currentSlideData.unit"
-            [subtext]="currentSlideData.subtext" [colorClass]="''"></app-stat-slide>
-        }
+    <div class="flex-1 relative overflow-hidden touch-pan-y">
+      @for (rendered of [activeSlide]; track rendered.id) {
+        <app-stat-slide [slide]="rendered" [year]="summary().year" />
+      }
     </div>
 
-    <!-- Safe Area Bottom (Navigation Hints) -->
-    @if (!isCapturing) {
-    <div class="h-24 flex items-center justify-between px-8 pb-8 z-20">
-        <button (click)="prev(); $event.stopPropagation()"
-            class="p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition text-white/80"
-            [class.opacity-0]="currentIndex === 0">
-            <lucide-icon name="chevron-left" class="w-8 h-8"></lucide-icon>
-        </button>
+    <!-- Bottom Navigation -->
+    <footer class="h-20 sm:h-24 flex items-center justify-between px-5 sm:px-8 pb-4 z-20 shrink-0">
+      <button
+        type="button"
+        (click)="prev()"
+        [disabled]="idx === 0 || exporting"
+        [attr.aria-label]="tr.prevSlideAria"
+        class="min-w-[48px] min-h-[48px] p-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-white inline-flex items-center justify-center transition-colors disabled:opacity-0 disabled:pointer-events-none"
+      >
+        <lucide-icon name="chevron-left" class="w-7 h-7" aria-hidden="true"></lucide-icon>
+      </button>
 
-        <div class="text-sm font-medium tracking-widest opacity-60 uppercase">
-            Garmin Wrapped
+      @if (idx === allSlides.length - 1) {
+        <!-- Primary share CTA on the final recap slide -->
+        <button
+          type="button"
+          (click)="shareSlide()"
+          [disabled]="exporting"
+          [attr.aria-busy]="progress?.mode === 'share' || progress?.mode === 'single' ? 'true' : null"
+          [attr.aria-label]="canShareFiles ? tr.shareStoryAria : tr.saveStoryAria"
+          class="min-h-[48px] px-6 py-3 rounded-full bg-[#faf8f3] text-[#111312] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 hover:bg-white transition-colors disabled:opacity-75 disabled:cursor-wait"
+        >
+          <lucide-icon
+            [name]="canShareFiles ? 'share-2' : 'download'"
+            class="w-5 h-5 shrink-0"
+            aria-hidden="true"
+          ></lucide-icon>
+          @if (progress?.mode === 'share' || progress?.mode === 'single') {
+            <span>{{ tr.sharing }}</span>
+          } @else {
+            <span>{{ canShareFiles ? tr.shareStory : tr.downloadStory }}</span>
+          }
+        </button>
+      } @else {
+        <div class="text-center">
+          <p class="text-xs sm:text-sm font-semibold tracking-[0.2em] text-white/70 uppercase">
+            Garmin Wrapped {{ summary().year }}
+          </p>
+          <p class="text-[11px] text-white/55 hidden sm:block mt-0.5">
+            {{ tr.footerHint }}
+          </p>
         </div>
+      }
 
-        <button (click)="next(); $event.stopPropagation()"
-            class="p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition text-white/80"
-            [class.opacity-0]="currentIndex === slides.length - 1">
-            <lucide-icon name="chevron-right" class="w-8 h-8"></lucide-icon>
-        </button>
-    </div>
-    }
-</div>
+      <button
+        type="button"
+        (click)="next()"
+        [disabled]="idx === allSlides.length - 1 || exporting"
+        [attr.aria-label]="tr.nextSlideAria"
+        class="min-w-[48px] min-h-[48px] p-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-white inline-flex items-center justify-center transition-colors disabled:opacity-0 disabled:pointer-events-none"
+      >
+        <lucide-icon name="chevron-right" class="w-7 h-7" aria-hidden="true"></lucide-icon>
+      </button>
+    </footer>
+  </div>
+}

@@ -1,0 +1,617 @@
+@let s = slide();
+@let tr = i18n.t();
+
+<div class="slide-root h-full w-full flex flex-col items-center px-5 sm:px-8 py-6 text-center overflow-y-auto">
+  <div class="w-full my-auto flex flex-col items-center justify-center">
+    @if (s.layout !== 'summary-card') {
+      <!-- Eyebrow pill -->
+      <div
+        class="slide-fade-down inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] mb-4"
+        [class]="s.accentClass"
+      >
+        <lucide-icon [name]="s.icon" class="w-4 h-4 shrink-0" aria-hidden="true"></lucide-icon>
+        <span>{{ s.eyebrow }}</span>
+      </div>
+    }
+
+    @switch (s.layout) {
+      <!-- HERO LAYOUT -->
+      @case ('hero') {
+        <h1 class="slide-fade-down text-2xl sm:text-4xl font-bold tracking-tight text-white/95 mb-5">
+          {{ s.title }}
+        </h1>
+
+        <div class="slide-scale-in flex flex-col items-center my-2">
+          <span class="text-6xl sm:text-8xl md:text-9xl font-black tracking-tight leading-none text-white drop-shadow-lg tabular-nums">
+            {{ s.stat }}
+          </span>
+          @if (s.unit) {
+            <span class="mt-3 text-2xl sm:text-3xl font-semibold text-white/90">
+              {{ s.unit }}
+            </span>
+          }
+        </div>
+
+        @if (s.subtext) {
+          <p class="slide-fade-up mt-6 text-base sm:text-xl text-white/85 max-w-xl leading-relaxed">
+            {{ s.subtext }}
+          </p>
+        }
+
+        @if (s.callout) {
+          <div class="slide-fade-up mt-8 px-6 py-5 rounded-2xl bg-black/30 border border-white/15 max-w-md w-full">
+            <p class="text-xs uppercase tracking-[0.18em] text-white/75 font-semibold">
+              {{ s.callout.label }}
+            </p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">
+              {{ s.callout.value }}
+            </p>
+            @if (s.callout.detail) {
+              <p class="text-sm text-white/85 mt-1">{{ s.callout.detail }}</p>
+            }
+          </div>
+        }
+
+        @if (s.pills && s.pills.length > 0) {
+          <div class="slide-fade-up mt-8 flex flex-wrap items-center justify-center gap-3 max-w-xl">
+            @for (pill of s.pills; track pill.label) {
+              <div class="px-4 py-3 rounded-2xl bg-black/30 border border-white/15 text-left">
+                <span class="block text-[11px] uppercase tracking-wider text-white/70 font-semibold">
+                  {{ pill.label }}
+                </span>
+                <span class="block text-base sm:text-lg font-bold text-white mt-0.5 tabular-nums">
+                  {{ pill.value }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+      }
+
+      <!-- MONTHLY BAR CHART LAYOUT -->
+      @case ('monthly-chart') {
+        <h1 class="slide-fade-down text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+          {{ s.title }}
+        </h1>
+
+        @if (s.subtext) {
+          <p class="slide-fade-down text-sm sm:text-lg text-white/85 max-w-xl mb-6 leading-relaxed">
+            {{ s.subtext }}
+          </p>
+        }
+
+        @if (s.months && s.months.length > 0) {
+          <div
+            class="slide-scale-in w-full max-w-2xl bg-black/30 border border-white/15 rounded-3xl p-4 sm:p-6"
+            role="region"
+            [attr.aria-label]="tr.tableMonthCaption"
+          >
+            <div class="grid grid-cols-12 gap-1.5 items-end pt-2">
+              @for (month of s.months; track month.label) {
+                <div class="flex flex-col items-center justify-end">
+                  <span
+                    class="text-[11px] font-bold mb-1.5 tabular-nums leading-none"
+                    [class]="month.isPeak ? 'text-amber-300' : 'text-white/80'"
+                  >
+                    {{ month.hours > 0 ? month.hours : '' }}
+                  </span>
+                  <div class="w-full flex items-end justify-center" [style.height.px]="162">
+                    <div
+                      class="w-full max-w-[28px] rounded-t-md"
+                      [class]="
+                        month.isPeak
+                          ? 'bg-gradient-to-t from-amber-400 to-yellow-200 shadow-lg'
+                          : 'bg-white/40'
+                      "
+                      [style.height.px]="monthBarHeightPx(month.percentHeight)"
+                      aria-hidden="true"
+                    ></div>
+                  </div>
+                  <span
+                    class="mt-2 text-[10px] font-semibold leading-none"
+                    [class]="month.isPeak ? 'text-amber-300 font-bold' : 'text-white/80'"
+                  >
+                    {{ month.label }}
+                  </span>
+                </div>
+              }
+            </div>
+            <p class="mt-4 text-xs text-white/75 text-right">{{ tr.hoursActivePerMonth }}</p>
+
+            <table class="visually-hidden">
+              <caption>{{ tr.tableMonthCaption }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ tr.tableColMonth }}</th>
+                  <th scope="col">{{ tr.tableColHours }}</th>
+                  <th scope="col">{{ tr.tableColActivities }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (month of s.months; track month.label) {
+                  <tr>
+                    <th scope="row">{{ month.fullName }}</th>
+                    <td>{{ month.hours }} {{ tr.hoursUnitShort }}</td>
+                    <td>{{ month.count }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      <!-- RANKED SPORTS BREAKDOWN LAYOUT -->
+      @case ('ranked-sports') {
+        <h1 class="slide-fade-down text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+          {{ s.title }}
+        </h1>
+
+        @if (s.subtext) {
+          <p class="slide-fade-down text-sm sm:text-base text-white/85 max-w-xl mb-5 leading-relaxed">
+            {{ s.subtext }}
+          </p>
+        }
+
+        @if (s.rankedSports && s.rankedSports.length > 0) {
+          <ol class="slide-scale-in w-full max-w-xl space-y-2.5 text-left">
+            @for (sport of s.rankedSports; track sport.name) {
+              <li class="w-full bg-black/30 border border-white/15 rounded-2xl px-4 py-3">
+                <div class="flex items-baseline justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-black shrink-0"
+                      [class]="sport.rank === 1 ? 'bg-amber-300 text-slate-950' : 'bg-white/15 text-white'"
+                    >
+                      {{ sport.rank }}
+                    </span>
+                    <span class="font-bold text-white text-base break-words">
+                      {{ sport.name }}
+                    </span>
+                  </div>
+                  <span class="font-extrabold text-white text-base shrink-0 tabular-nums">
+                    {{ sport.hours }}
+                  </span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-white/15 overflow-hidden" aria-hidden="true">
+                  <div
+                    class="h-full rounded-full"
+                    [class]="sport.rank === 1 ? 'bg-amber-300' : 'bg-white/80'"
+                    [style.width.%]="sport.percentWidth"
+                  ></div>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs text-white/80">
+                  <span>{{ sport.count }} {{ sport.count === 1 ? tr.sessionSingular : tr.sessionPlural }}</span>
+                  @if (sport.distance) {
+                    <span>{{ sport.distance }}</span>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        }
+
+        @if (s.otherSports && s.otherSports.length > 0) {
+          <div class="slide-fade-up mt-4 flex flex-wrap items-center justify-center gap-1.5 max-w-xl">
+            <span class="text-xs font-semibold text-white/75 mr-1">{{ tr.alsoPlayed }}:</span>
+            @for (sportName of s.otherSports; track sportName) {
+              <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-white/95">
+                {{ sportName }}
+              </span>
+            }
+          </div>
+        }
+      }
+
+      <!-- ELEVATION / SUMMIT LAYOUT -->
+      @case ('elevation') {
+        <h1 class="slide-fade-down text-2xl sm:text-4xl font-bold tracking-tight text-white/95 mb-3">
+          {{ s.title }}
+        </h1>
+
+        <div class="slide-scale-in flex flex-col items-center my-1">
+          <span class="text-6xl sm:text-8xl font-black tracking-tight leading-none text-white drop-shadow-lg tabular-nums">
+            {{ s.stat }}
+          </span>
+          @if (s.unit) {
+            <span class="mt-2 text-xl sm:text-2xl font-semibold text-white/90">
+              {{ s.unit }}
+            </span>
+          }
+        </div>
+
+        <svg
+          class="w-full max-w-md h-12 mt-3 text-white/25"
+          viewBox="0 0 400 60"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 58 L65 28 L110 42 L185 8 L245 36 L305 18 L360 44 L400 32 L400 60 L0 60 Z"
+            fill="currentColor"
+          />
+          <path
+            d="M0 58 L65 28 L110 42 L185 8 L245 36 L305 18 L360 44 L400 32"
+            stroke="rgba(255,255,255,0.6)"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        @if (s.subtext) {
+          <p class="slide-fade-up mt-3 text-base sm:text-lg text-white/85 max-w-xl leading-relaxed">
+            {{ s.subtext }}
+          </p>
+        }
+
+        @if (s.cards && s.cards.length > 0) {
+          <div class="slide-fade-up mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl text-left">
+            @for (card of s.cards; track card.label) {
+              <div class="bg-black/30 border border-white/15 rounded-2xl p-4">
+                <p class="text-xs uppercase tracking-wider text-white/75 font-semibold">
+                  {{ card.label }}
+                </p>
+                <p class="text-2xl font-black text-white mt-1 tabular-nums">
+                  {{ card.value }}
+                </p>
+                @if (card.detail) {
+                  <p class="text-sm text-white/95 font-medium mt-1 break-words">{{ card.detail }}</p>
+                }
+                @if (card.subdetail) {
+                  <p class="text-xs text-white/75 mt-0.5">{{ card.subdetail }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+
+      <!-- METRICS GRID LAYOUT -->
+      @case ('metrics-grid') {
+        <h1 class="slide-fade-down text-2xl sm:text-4xl font-bold tracking-tight text-white/95 mb-2">
+          {{ s.title }}
+        </h1>
+
+        @if (s.stat !== undefined) {
+          <div class="slide-scale-in flex flex-col items-center my-2">
+            <span class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight leading-none text-white drop-shadow-lg tabular-nums">
+              {{ s.stat }}
+            </span>
+            @if (s.unit) {
+              <span class="mt-2 text-xl sm:text-2xl font-semibold text-white/90">
+                {{ s.unit }}
+              </span>
+            }
+          </div>
+        }
+
+        @if (s.subtext) {
+          <p class="slide-fade-up mt-3 text-sm sm:text-lg text-white/85 max-w-xl leading-relaxed">
+            {{ s.subtext }}
+          </p>
+        }
+
+        @if (s.cards && s.cards.length > 0) {
+          <div
+            class="slide-fade-up mt-6 grid gap-3 w-full max-w-2xl text-left"
+            [class]="metricsGridClass(s.cards.length)"
+          >
+            @for (card of s.cards; track card.label) {
+              <div class="bg-black/30 border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
+                <p class="text-xs uppercase tracking-wider text-white/75 font-semibold">
+                  {{ card.label }}
+                </p>
+                <p class="text-2xl sm:text-3xl font-black text-white mt-1.5 tabular-nums">
+                  {{ card.value }}
+                </p>
+                @if (card.detail) {
+                  <p class="text-sm text-white/95 font-medium mt-1.5 leading-snug break-words">
+                    {{ card.detail }}
+                  </p>
+                }
+                @if (card.subdetail) {
+                  <p class="text-xs text-white/75 mt-1 break-words">{{ card.subdetail }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+
+      <!-- ROUTINE / PERSONA LAYOUT -->
+      @case ('routine') {
+        <h1 class="slide-scale-in text-4xl sm:text-6xl font-black tracking-tight text-white mb-2">
+          {{ s.title }}
+        </h1>
+
+        @if (s.subtext) {
+          <p class="slide-fade-up text-sm sm:text-lg text-white/85 max-w-xl mb-6 leading-relaxed">
+            {{ s.subtext }}
+          </p>
+        }
+
+        <div class="slide-fade-up w-full max-w-xl space-y-4">
+          @if (s.weekdays && s.weekdays.length > 0) {
+            <div class="bg-black/30 border border-white/15 rounded-3xl p-4 sm:p-5">
+              <h2 class="text-xs uppercase tracking-[0.18em] text-white/75 font-semibold text-left mb-3">
+                {{ tr.activitiesByWeekday }}
+              </h2>
+              <div class="grid grid-cols-7 gap-2 items-end pt-2">
+                @for (day of s.weekdays; track day.label) {
+                  <div class="flex flex-col items-center justify-end">
+                    <span
+                      class="text-xs font-bold mb-1.5 tabular-nums leading-none"
+                      [class]="day.isPeak ? 'text-amber-300' : 'text-white/85'"
+                    >
+                      {{ day.count }}
+                    </span>
+                    <div class="w-full flex items-end justify-center" [style.height.px]="98">
+                      <div
+                        class="w-full max-w-[34px] rounded-t-md"
+                        [class]="day.isPeak ? 'bg-amber-300' : 'bg-white/40'"
+                        [style.height.px]="weekdayBarHeightPx(day.percentHeight)"
+                        aria-hidden="true"
+                      ></div>
+                    </div>
+                    <span
+                      class="mt-2 text-xs font-semibold leading-none"
+                      [class]="day.isPeak ? 'text-amber-300 font-bold' : 'text-white/80'"
+                    >
+                      {{ day.label }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (s.timeOfDay && s.timeOfDay.length > 0) {
+            <div class="bg-black/30 border border-white/15 rounded-3xl p-4 text-left">
+              <h2 class="text-xs uppercase tracking-[0.18em] text-white/75 font-semibold mb-3">
+                {{ tr.timeOfDayBreakdown }}
+              </h2>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                @for (seg of s.timeOfDay; track seg.label) {
+                  <div
+                    class="rounded-xl p-3 border"
+                    [class]="
+                      seg.isDominant
+                        ? 'bg-white/15 border-amber-300/70'
+                        : 'bg-white/5 border-white/10'
+                    "
+                  >
+                    <p class="text-xs font-semibold text-white/85">{{ seg.label }}</p>
+                    <p class="text-xl font-black text-white mt-0.5 tabular-nums">{{ seg.percent }}%</p>
+                    <p class="text-[11px] text-white/75">{{ seg.range }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- PLACES & ADVENTURES LAYOUT -->
+      @case ('places') {
+        <h1 class="slide-scale-in text-4xl sm:text-6xl font-black tracking-tight text-white mb-2">
+          {{ s.title }}
+        </h1>
+
+        @if (s.subtext) {
+          <p class="slide-fade-up text-sm sm:text-lg text-white/85 max-w-xl mb-5 leading-relaxed">
+            {{ s.subtext }}
+          </p>
+        }
+
+        @if (s.homeBase) {
+          <div class="slide-fade-up mb-5 px-5 py-3 rounded-2xl bg-black/35 border border-white/20 inline-flex items-center gap-3">
+            <lucide-icon name="map-pin" class="w-5 h-5 text-emerald-300 shrink-0" aria-hidden="true"></lucide-icon>
+            <div class="text-left">
+              <span class="block text-[11px] uppercase tracking-wider text-white/75 font-semibold">
+                {{ tr.homeBase }}
+              </span>
+              <span class="text-lg font-extrabold text-white">
+                {{ s.homeBase.name }}
+                <span class="text-sm font-semibold text-white/80">
+                  · {{ s.homeBase.count }} {{ s.homeBase.count === 1 ? tr.sessionSingular : tr.sessionPlural }}
+                </span>
+              </span>
+            </div>
+          </div>
+        }
+
+        @if (s.destinations && s.destinations.length > 0) {
+          <div class="slide-fade-up w-full max-w-2xl bg-black/25 border border-white/15 rounded-3xl p-4 sm:p-5">
+            <h2 class="text-xs uppercase tracking-[0.18em] text-white/75 font-semibold mb-3">
+              {{ tr.destinationsExplored }}
+            </h2>
+            <ul class="flex flex-wrap items-center justify-center gap-2">
+              @for (place of s.destinations; track place.name) {
+                <li class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white">
+                  {{ place.name }}
+                  @if (place.count > 1) {
+                    <span class="text-white/75 ml-1">×{{ place.count }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      }
+
+      <!-- SUMMARY CARD LAYOUT (editorial topographic poster — matches 9:16 PNG export 1:1) -->
+      @case ('summary-card') {
+        @if (s.summary; as sum) {
+          <!-- Single clean topographic backdrop (no duplicate inner rings) -->
+          <svg
+            class="pointer-events-none fixed inset-0 h-full w-full"
+            viewBox="0 0 1440 900"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+            aria-hidden="true"
+          >
+            <g stroke="#ffffff" stroke-opacity="0.055" stroke-width="1.2">
+              <path d="M-80 770 C 180 660, 320 830, 560 730 C 780 640, 950 520, 1210 570 C 1340 595, 1440 540, 1540 500" />
+              <path d="M-80 690 C 160 580, 340 740, 570 640 C 800 540, 960 420, 1220 475 C 1350 500, 1450 450, 1540 410" />
+              <path d="M-60 600 C 190 490, 350 640, 590 545 C 830 450, 980 325, 1240 380 C 1365 405, 1455 355, 1540 320" />
+              <path d="M-40 505 C 220 400, 390 530, 620 445 C 860 355, 1020 235, 1265 285 C 1380 310, 1460 260, 1540 230" />
+            </g>
+            <g stroke="#fb923c" stroke-opacity="0.12" stroke-width="1.2">
+              <ellipse cx="1180" cy="210" rx="240" ry="104" transform="rotate(-14 1180 210)" />
+              <ellipse cx="1180" cy="210" rx="158" ry="66" transform="rotate(-14 1180 210)" />
+              <ellipse cx="1180" cy="210" rx="78" ry="30" transform="rotate(-14 1180 210)" />
+            </g>
+          </svg>
+
+          <article
+            class="recap-poster slide-scale-in relative w-full max-w-sm sm:max-w-md overflow-hidden rounded-3xl text-left"
+            [attr.aria-label]="tr.recapCardAria(sum.year)"
+          >
+            <!-- Top editorial orange accent edge -->
+            <div class="recap-accent-bar h-1 w-full" aria-hidden="true"></div>
+
+            <!-- Soft top-right ambient glow inside poster -->
+            <div
+              class="pointer-events-none absolute -top-24 -right-20 h-60 w-60 rounded-full bg-orange-500/15 blur-3xl"
+              aria-hidden="true"
+            ></div>
+
+            <div class="relative p-6 sm:p-7">
+              <!-- Top Header: Brand + "Rückblick 2026" right at the top -->
+              <header>
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-block h-2.5 w-2.5 shrink-0 bg-[#f97316]" aria-hidden="true"></span>
+                  <p class="font-mono-tech text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
+                    Garmin Wrapped
+                  </p>
+                </div>
+                <h1 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight leading-none text-white">
+                  {{ sum.headline }} <span class="recap-year tabular-nums">{{ sum.year }}</span>
+                </h1>
+              </header>
+
+              <!-- Hero Stat Pair: Active Hours (left) + Active Days (right) -->
+              <div class="mt-6 flex items-end justify-between gap-4">
+                <div class="min-w-0">
+                  <p class="recap-hero text-6xl sm:text-7xl font-bold leading-none tabular-nums">
+                    {{ sum.heroValue }}
+                  </p>
+                  <p class="mt-2 text-sm sm:text-base font-medium text-white/80">
+                    {{ sum.heroUnit }}
+                  </p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="recap-year text-4xl sm:text-5xl font-bold leading-none tabular-nums">
+                    {{ sum.activeDaysValue }}
+                  </p>
+                  <p class="mt-2 text-xs sm:text-sm font-medium text-white/75 tabular-nums">
+                    {{ sum.activeDaysUnit }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Swiss Spec Strip -->
+              @if (sum.kpis.length > 0) {
+                <dl
+                  class="mt-6 grid border-t border-b border-white/15 divide-x divide-white/15"
+                  [class]="summaryColsClass(sum.kpis.length)"
+                >
+                  @for (kpi of sum.kpis; track kpi.label; let first = $first; let last = $last) {
+                    <div
+                      class="py-3.5 min-w-0"
+                      [class]="first ? 'pr-3' : last ? 'pl-3' : 'px-3'"
+                    >
+                      <dt class="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-white/65 truncate">
+                        {{ kpi.label }}
+                      </dt>
+                      <dd class="mt-1 text-lg sm:text-xl font-bold text-white tabular-nums truncate">
+                        {{ kpi.value }}
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              }
+
+              <!-- Prominent Highlights Cards (1–3 standout records) -->
+              @if (sum.highlights.length > 0) {
+                <section class="mt-5">
+                  <h2 class="font-mono-tech text-[10px] font-bold uppercase tracking-[0.2em] text-orange-300 mb-2.5">
+                    {{ tr.recapHighlightsLabel }}
+                  </h2>
+                  <dl
+                    class="grid gap-2.5"
+                    [class]="summaryColsClass(sum.highlights.length)"
+                  >
+                    @for (item of sum.highlights; track item.label) {
+                      <div
+                        class="rounded-2xl border border-orange-400/30 bg-gradient-to-b from-orange-500/[0.15] to-orange-500/[0.04] px-3 py-3 min-w-0 flex flex-col justify-between"
+                      >
+                        <div class="flex items-start justify-between gap-1.5">
+                          <dt class="font-mono-tech text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.1em] leading-tight text-orange-200/90">
+                            {{ item.label }}
+                          </dt>
+                          <lucide-icon
+                            [name]="item.icon"
+                            class="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          ></lucide-icon>
+                        </div>
+                        <dd class="mt-2 text-lg sm:text-xl font-bold text-white tabular-nums leading-tight truncate">
+                          {{ item.value }}
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                </section>
+              }
+
+              <!-- Top 3 Sports -->
+              @if (sum.topSports.length > 0) {
+                <section class="mt-5">
+                  <h2 class="font-mono-tech text-[10px] font-bold uppercase tracking-[0.2em] text-white/65 mb-2.5">
+                    {{ tr.topSports }}
+                  </h2>
+                  <ol class="space-y-2">
+                    @for (sport of sum.topSports; track sport.name) {
+                      <li class="flex items-center justify-between gap-3">
+                        <span class="flex items-center gap-3 min-w-0">
+                          <span
+                            class="font-mono-tech text-xs font-bold tabular-nums shrink-0"
+                            [class]="sport.rank === 1 ? 'text-orange-400' : 'text-white/50'"
+                          >
+                            0{{ sport.rank }}
+                          </span>
+                          <span
+                            class="truncate text-sm sm:text-base"
+                            [class]="sport.rank === 1 ? 'font-bold text-white' : 'font-medium text-white/85'"
+                          >
+                            {{ sport.name }}
+                          </span>
+                        </span>
+                        <span
+                          class="font-mono-tech text-xs sm:text-sm font-semibold tabular-nums shrink-0"
+                          [class]="sport.rank === 1 ? 'text-orange-200' : 'text-white/70'"
+                        >
+                          {{ sport.value }}
+                        </span>
+                      </li>
+                    }
+                  </ol>
+                </section>
+              }
+
+              <!-- Editorial Poster Footer -->
+              <footer
+                class="mt-6 flex items-center justify-between gap-2 border-t border-white/10 pt-3.5 font-mono-tech text-[10px] font-bold uppercase tracking-[0.18em]"
+              >
+                <span class="text-white/65">{{ tr.storyFooterLeft }}</span>
+                <span class="text-orange-300">#GarminWrapped</span>
+              </footer>
+            </div>
+          </article>
+        }
+      }
+    }
+  </div>
+</div>

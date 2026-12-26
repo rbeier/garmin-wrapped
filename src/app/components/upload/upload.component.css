@@ -1,0 +1,35 @@
+.display-title {
+  font-size: clamp(2.75rem, 1.8rem + 4.4vw, 5.5rem);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.lead-copy {
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.drop-card {
+  box-shadow: 6px 6px 0 #111312;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta-btn {
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
+
+  .cta-btn:active {
+    transform: translate(2px, 2px);
+  }
+}
+
+@media (forced-colors: active) {
+  .drop-card {
+    box-shadow: none;
+    border: 2px solid CanvasText;
+  }
+
+  .topo-bg {
+    display: none;
+  }
+}

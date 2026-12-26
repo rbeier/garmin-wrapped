@@ -3,7 +3,32 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
-import { LucideAngularModule, UploadCloud, ChevronLeft, ChevronRight, X, Download, ShieldCheck } from 'lucide-angular';
+import {
+  LucideAngularModule,
+  UploadCloud,
+  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Download,
+  FolderDown,
+  Flame,
+  Footprints,
+  Mountain,
+  HeartPulse,
+  Trophy,
+  Calendar,
+  Clock,
+  MapPin,
+  Sparkles,
+  Zap,
+  Award,
+  Dumbbell,
+  RotateCcw,
+  Timer,
+  Compass,
+  Share2,
+} from 'lucide-angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -11,8 +36,34 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000'
+      registrationStrategy: 'registerWhenStable:30000',
     }),
-    importProvidersFrom(LucideAngularModule.pick({ UploadCloud, ChevronLeft, ChevronRight, X, Download, ShieldCheck }))
-  ]
+    importProvidersFrom(
+      LucideAngularModule.pick({
+        UploadCloud,
+        ShieldCheck,
+        ChevronLeft,
+        ChevronRight,
+        X,
+        Download,
+        FolderDown,
+        Flame,
+        Footprints,
+        Mountain,
+        HeartPulse,
+        Trophy,
+        Calendar,
+        Clock,
+        MapPin,
+        Sparkles,
+        Zap,
+        Award,
+        Dumbbell,
+        RotateCcw,
+        Timer,
+        Compass,
+        Share2,
+      })
+    ),
+  ],
 };
