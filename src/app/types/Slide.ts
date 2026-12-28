@@ -92,8 +92,11 @@ export interface SlideSummaryCardData {
   headline: string;
   heroValue: string;
   heroUnit: string;
+  activeDaysPrefix: string;
   activeDaysValue: string;
-  activeDaysUnit: string;
+  activeDaysSuffix: string;
+  activeDaysPercent: number;
+  activeDaysPercentLabel: string;
   kpis: SlidePill[];
   topSports: SlideSummarySport[];
   highlights: SlideSummaryHighlight[];

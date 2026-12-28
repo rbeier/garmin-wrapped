@@ -200,6 +200,9 @@ export interface Translations {
   badgePlaces: (count: number) => string;
   recapHeadline: string;
   recapHeroUnit: string;
+  recapActiveDaysPrefix: string;
+  recapActiveDaysSuffix: (daysInYear: number) => string;
+  recapPercent: (percent: number) => string;
   recapHighlightsLabel: string;
   recapLongestActivityLabel: string;
   recapDays: (days: number) => string;
@@ -436,6 +439,9 @@ const DE: Translations = {
   badgePlaces: (count) => `${count} Orte`,
   recapHeadline: 'Mein Sportjahr',
   recapHeroUnit: 'Stunden aktiv',
+  recapActiveDaysPrefix: 'an ',
+  recapActiveDaysSuffix: (daysInYear) => ` von ${daysInYear} Tagen`,
+  recapPercent: (percent) => `${percent} %`,
   recapHighlightsLabel: 'Highlights',
   recapLongestActivityLabel: 'Längste Aktivität',
   recapDays: (days) => (days === 1 ? '1 Tag' : `${days} Tage`),
@@ -672,6 +678,9 @@ const EN: Translations = {
   badgePlaces: (count) => `${count} Places`,
   recapHeadline: 'My Year in Sport',
   recapHeroUnit: 'hours active',
+  recapActiveDaysPrefix: 'on ',
+  recapActiveDaysSuffix: (daysInYear) => ` of ${daysInYear} days`,
+  recapPercent: (percent) => `${percent}%`,
   recapHighlightsLabel: 'Highlights',
   recapLongestActivityLabel: 'Longest Activity',
   recapDays: (days) => (days === 1 ? '1 day' : `${days} days`),

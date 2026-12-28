@@ -875,6 +875,9 @@ export class WrappedContainerComponent {
       });
     }
 
+    const daysInYear =
+      s.year % 4 === 0 && (s.year % 100 !== 0 || s.year % 400 === 0) ? 366 : 365;
+
     slides.push({
       id: 'recap',
       layout: 'summary-card',
@@ -895,8 +898,11 @@ export class WrappedContainerComponent {
         headline: tr.recapSuffix,
         heroValue: fmtInt(totalHours),
         heroUnit: tr.recapHeroUnit,
+        activeDaysPrefix: tr.recapActiveDaysPrefix,
         activeDaysValue: fmtInt(s.activeDays),
-        activeDaysUnit: `${tr.kpiActiveDays} · ${s.activeDaysPercent} %`,
+        activeDaysSuffix: tr.recapActiveDaysSuffix(daysInYear),
+        activeDaysPercent: Math.max(0, Math.min(100, s.activeDaysPercent)),
+        activeDaysPercentLabel: tr.recapPercent(s.activeDaysPercent),
         kpis: summaryKpis,
         topSports: s.sports.slice(0, 3).map((sp, idx) => ({
           rank: idx + 1,

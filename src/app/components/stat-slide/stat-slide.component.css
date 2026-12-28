@@ -64,6 +64,11 @@
   background: linear-gradient(90deg, #f97316 0%, #fdba74 55%, rgba(251, 146, 60, 0) 100%);
 }
 
+.recap-progress-fill {
+  background: linear-gradient(90deg, #ea580c 0%, #f97316 55%, #fdba74 100%);
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.45);
+}
+
 .recap-hero {
   background: linear-gradient(180deg, #ffffff 20%, #fed7aa 100%);
   -webkit-background-clip: text;

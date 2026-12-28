@@ -491,23 +491,32 @@
                 </h1>
               </header>
 
-              <!-- Hero Stat Pair: Active Hours (left) + Active Days (right) -->
-              <div class="mt-6 flex items-end justify-between gap-4">
-                <div class="min-w-0">
-                  <p class="recap-hero text-6xl sm:text-7xl font-bold leading-none tabular-nums">
+              <!-- Connected Hero Block: Active Hours + Year Consistency Bar -->
+              <div class="mt-6">
+                <p class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  <span class="recap-hero text-6xl sm:text-7xl font-bold leading-none tabular-nums">
                     {{ sum.heroValue }}
-                  </p>
-                  <p class="mt-2 text-sm sm:text-base font-medium text-white/80">
+                  </span>
+                  <span class="text-base sm:text-lg font-medium text-white/85">
                     {{ sum.heroUnit }}
-                  </p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="recap-year text-4xl sm:text-5xl font-bold leading-none tabular-nums">
-                    {{ sum.activeDaysValue }}
-                  </p>
-                  <p class="mt-2 text-xs sm:text-sm font-medium text-white/75 tabular-nums">
-                    {{ sum.activeDaysUnit }}
-                  </p>
+                  </span>
+                </p>
+
+                <div class="mt-4">
+                  <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+                    <p class="text-white/75">
+                      {{ sum.activeDaysPrefix }}<strong class="font-bold text-white tabular-nums">{{ sum.activeDaysValue }}</strong>{{ sum.activeDaysSuffix }}
+                    </p>
+                    <span class="font-mono-tech text-xs font-bold text-orange-300 tabular-nums shrink-0">
+                      {{ sum.activeDaysPercentLabel }}
+                    </span>
+                  </div>
+                  <div class="mt-2 h-2 w-full rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
+                    <div
+                      class="recap-progress-fill h-full rounded-full"
+                      [style.width.%]="sum.activeDaysPercent > 0 ? sum.activeDaysPercent : 0"
+                    ></div>
+                  </div>
                 </div>
               </div>
 

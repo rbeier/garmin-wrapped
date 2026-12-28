@@ -783,7 +783,7 @@ export class StoryRendererService {
 
     // ---- Measure single poster card (matches on-screen slide 1:1) --------
     const headerH = 26 + 18 + 74; // masthead + gap + "Rückblick 2026"
-    const heroH = 196;
+    const heroH = 140 + 28 + 30 + 16 + 14; // hero line + gap + active days text + gap + bar
     const kpiH = summary.kpis.length > 0 ? 48 + 132 : 0;
     const highlightsH = summary.highlights.length > 0 ? 48 + 34 + 18 + 168 : 0;
     const sportRowH = 60;
@@ -796,7 +796,7 @@ export class StoryRendererService {
     const panelH =
       pad +
       headerH +
-      48 +
+      44 +
       heroH +
       kpiH +
       highlightsH +
@@ -890,63 +890,85 @@ export class StoryRendererService {
     yearGrad.addColorStop(1, accent);
     ctx.fillStyle = yearGrad;
     ctx.fillText(yearText, innerX + prefixW, py);
-    py += 74 + 48;
+    py += 74 + 44;
 
-    // ---- 2. Hero Stat Pair (Active Hours left · Active Days right) -------
-    const heroRowTop = py;
-    const heroRowBottom = heroRowTop + heroH;
+    // ---- 2. Connected Hero Block: Active Hours + Year Consistency Bar ----
+    ctx.font = `500 38px ${FONT_FAMILY}`;
+    const unitW = ctx.measureText(summary.heroUnit).width;
+    const maxHeroW = innerW - unitW - 24;
 
-    // Left: Big luminous hours + unit
-    ctx.save();
-    let heroSize = 148;
-    while (heroSize > 48) {
+    let heroSize = 144;
+    while (heroSize > 56) {
       ctx.font = `700 ${heroSize}px ${FONT_FAMILY}`;
-      if (ctx.measureText(summary.heroValue).width <= innerW * 0.56) break;
+      if (ctx.measureText(summary.heroValue).width <= maxHeroW) break;
       heroSize -= 4;
     }
-    const heroGrad = ctx.createLinearGradient(0, heroRowTop, 0, heroRowTop + heroSize);
+    const heroValW = ctx.measureText(summary.heroValue).width;
+    const heroBaselineY = py + 128;
+
+    ctx.save();
+    const heroGrad = ctx.createLinearGradient(0, py, 0, heroBaselineY);
     heroGrad.addColorStop(0.2, '#ffffff');
     heroGrad.addColorStop(1, '#fed7aa');
     ctx.shadowColor = 'rgba(249, 115, 22, 0.28)';
     ctx.shadowBlur = 36;
     ctx.fillStyle = heroGrad;
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText(summary.heroValue, innerX - 4, heroRowTop);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(summary.heroValue, innerX - 4, heroBaselineY);
     ctx.restore();
 
-    ctx.font = `500 32px ${FONT_FAMILY}`;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.font = `500 38px ${FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(summary.heroUnit, innerX, heroRowBottom);
-
-    // Right: Active Days value + unit
-    const daysSize = 108;
-    ctx.font = `700 ${daysSize}px ${FONT_FAMILY}`;
-    const daysW = ctx.measureText(summary.activeDaysValue).width;
-    const daysGrad = ctx.createLinearGradient(
-      innerRight - daysW,
-      heroRowBottom - 44 - daysSize,
-      innerRight,
-      heroRowBottom - 44
-    );
-    daysGrad.addColorStop(0, '#ffffff');
-    daysGrad.addColorStop(0.55, accentLight);
-    daysGrad.addColorStop(1, accent);
-
-    ctx.fillStyle = daysGrad;
-    ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(summary.activeDaysValue, innerRight, heroRowBottom - 46);
+    ctx.fillText(summary.heroUnit, innerX + heroValW + 22, heroBaselineY - 4);
+
+    py += 140 + 28;
+
+    // Active-days narrative line + percentage
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    let cursorX = innerX;
 
     ctx.font = `500 28px ${FONT_FAMILY}`;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(summary.activeDaysUnit, innerRight, heroRowBottom);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.fillText(summary.activeDaysPrefix, cursorX, py);
+    cursorX += ctx.measureText(summary.activeDaysPrefix).width;
 
-    py = heroRowBottom;
+    ctx.font = `700 28px ${FONT_FAMILY}`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(summary.activeDaysValue, cursorX, py);
+    cursorX += ctx.measureText(summary.activeDaysValue).width;
+
+    ctx.font = `500 28px ${FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.fillText(summary.activeDaysSuffix, cursorX, py);
+
+    ctx.font = `700 24px ${MONO_FONT}`;
+    ctx.fillStyle = accentLight;
+    ctx.textAlign = 'right';
+    ctx.fillText(summary.activeDaysPercentLabel, innerRight, py + 3);
+
+    py += 30 + 16;
+
+    // Year consistency progress bar
+    const trackH = 14;
+    this.fillRoundRect(ctx, innerX, py, innerW, trackH, trackH / 2, 'rgba(255, 255, 255, 0.11)');
+    if (summary.activeDaysPercent > 0) {
+      const fillW = Math.max(trackH, Math.round((summary.activeDaysPercent / 100) * innerW));
+      const fillGrad = ctx.createLinearGradient(innerX, py, innerX + fillW, py);
+      fillGrad.addColorStop(0, '#ea580c');
+      fillGrad.addColorStop(0.55, '#f97316');
+      fillGrad.addColorStop(1, '#fdba74');
+      ctx.save();
+      ctx.shadowColor = 'rgba(249, 115, 22, 0.45)';
+      ctx.shadowBlur = 18;
+      this.fillRoundRect(ctx, innerX, py, fillW, trackH, trackH / 2, fillGrad);
+      ctx.restore();
+    }
+
+    py += trackH;
 
     // ---- 3. Swiss Spec Strip (3 equal columns with vertical dividers) ----
     if (summary.kpis.length > 0) {
