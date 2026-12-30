@@ -75,50 +75,20 @@
   <!-- Main Editorial Split -->
   <div class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex items-center">
     <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <!-- Left: Poster Headline & Spec Strip -->
-      <section class="lg:col-span-7 flex flex-col justify-between space-y-8 lg:pt-2">
-        <div class="space-y-5">
-          <p class="font-mono-tech text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
-            {{ tr.eyebrowRecap }}
-          </p>
+      <!-- Left: Poster Headline -->
+      <section class="lg:col-span-7 space-y-5 lg:pt-2">
+        <p class="font-mono-tech text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
+          {{ tr.eyebrowRecap }}
+        </p>
 
-          <h1 class="display-title font-bold tracking-[-0.035em] text-[#111312]">
-            {{ tr.headlinePrefix }} <span class="text-[#c2410c]">{{ targetYear }}</span>,<br />
-            {{ tr.headlineSuffix }}
-          </h1>
+        <h1 class="display-title font-bold tracking-[-0.035em] text-[#111312]">
+          {{ tr.headlinePrefix }} <span class="text-[#c2410c]">{{ targetYear }}</span>,<br />
+          {{ tr.headlineSuffix }}
+        </h1>
 
-          <p class="lead-copy text-base sm:text-lg text-[#373a36] max-w-[46ch]">
-            {{ tr.leadCopy }}
-          </p>
-        </div>
-
-        <!-- Swiss Poster Spec Table -->
-        <dl class="grid grid-cols-3 border-t border-b border-[#111312]/20 divide-x divide-[#111312]/15">
-          <div class="py-4 pr-3 sm:pr-5">
-            <dt class="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#4a4d49]">
-              {{ tr.specScreens }}
-            </dt>
-            <dd class="mt-1 text-xl sm:text-2xl font-bold text-[#111312] tabular-nums">
-              13
-            </dd>
-          </div>
-          <div class="py-4 px-3 sm:px-5">
-            <dt class="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#4a4d49]">
-              {{ tr.specExportFormat }}
-            </dt>
-            <dd class="mt-1 text-xl sm:text-2xl font-bold text-[#111312] tabular-nums">
-              9:16 PNG
-            </dd>
-          </div>
-          <div class="py-4 pl-3 sm:pl-5">
-            <dt class="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#4a4d49]">
-              {{ tr.specServerUploads }}
-            </dt>
-            <dd class="mt-1 text-xl sm:text-2xl font-bold text-[#111312] tabular-nums">
-              0 KB
-            </dd>
-          </div>
-        </dl>
+        <p class="lead-copy text-base sm:text-lg text-[#373a36] max-w-[46ch]">
+          {{ tr.leadCopy }}
+        </p>
       </section>
 
       <!-- Right: Tactile Drop Surface + Manual Instructions -->
@@ -214,7 +184,9 @@
                 >
                   {{ tr.step1Link }}
                 </a>
-                {{ tr.step1Suffix }}
+                {{ tr.step1Suffix }}<br />
+                <strong class="text-[#111312]">{{ tr.step1ImportantLabel }}</strong>
+                {{ tr.step1ImportantText }}
               </span>
             </li>
             <li class="py-2.5 flex items-baseline gap-3.5">
@@ -239,7 +211,6 @@
   <footer class="relative z-10 w-full border-t border-[#111312]/15">
     <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[#4a4d49]">
       <span>{{ tr.footerDisclaimer }}</span>
-      <span>{{ tr.footerExportInfo }}</span>
     </div>
   </footer>
 </div>

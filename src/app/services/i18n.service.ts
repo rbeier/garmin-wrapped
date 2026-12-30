@@ -10,9 +10,6 @@ export interface Translations {
   headlinePrefix: string;
   headlineSuffix: string;
   leadCopy: string;
-  specScreens: string;
-  specExportFormat: string;
-  specServerUploads: string;
   inputLabel: string;
   dropRelease: string;
   dropPrompt: string;
@@ -27,13 +24,14 @@ export interface Translations {
   step1Prefix: string;
   step1Link: string;
   step1Suffix: string;
+  step1ImportantLabel: string;
+  step1ImportantText: string;
   step2: string;
   step3Prefix: string;
   step3Strong: string;
   step3Suffix: string;
   step4: string;
   footerDisclaimer: string;
-  footerExportInfo: string;
   languageSwitchAria: string;
 
   // Wrapped controls & chrome
@@ -212,14 +210,11 @@ export interface Translations {
 const DE: Translations = {
   edition: 'Ausgabe',
   localProcessing: 'Lokal im Browser · Kein Upload',
-  eyebrowRecap: '01 — Jahresrückblick',
+  eyebrowRecap: '01 · Jahresrückblick',
   headlinePrefix: 'Dein',
   headlineSuffix: 'in Bewegung.',
   leadCopy:
-    'Verwandle deinen Garmin-Connect-Export in 13 kontrastreiche Story-Karten – mit Serien, Höhenmetern, Lauftempo, Monatsrhythmus und entdeckten Orten. Alles bleibt ausschließlich auf deinem Gerät.',
-  specScreens: 'Screens',
-  specExportFormat: 'Exportformat',
-  specServerUploads: 'Server-Uploads',
+    'Erstelle einen persönlichen Rückblick auf dein Garmin-Jahr mit wertvollen Insights zu deinen Aktivitäten. Alles bleibt ausschließlich auf deinem Gerät.',
   inputLabel: 'Eingabe // Activities.csv',
   dropRelease: 'Zum Analysieren loslassen',
   dropPrompt: 'Garmin-CSV hier ablegen',
@@ -231,16 +226,18 @@ const DE: Translations = {
   errNoActivities: 'In dieser CSV-Datei wurden keine Aktivitäten gefunden.',
   errParseFailed: 'Datei konnte nicht gelesen werden.',
   howToExport: 'So exportierst du deine Daten aus Garmin Connect',
-  step1Prefix: 'Öffne',
+  step1Prefix: 'Öffne die Seite',
   step1Link: 'Garmin Connect Aktivitäten',
   step1Suffix: 'in einem Desktop-Browser.',
+  step1ImportantLabel: 'Wichtig:',
+  step1ImportantText:
+    'Wenn du ein Smartphone nutzt, dann fordere die Desktop-Ansicht der Seite an, da du sonst die Export-Funktion nicht nutzen kannst.',
   step2: 'Scrolle bis zum 1. Januar herunter, damit das gesamte Jahr geladen wird.',
   step3Prefix: 'Klicke oben rechts auf',
   step3Strong: 'CSV exportieren',
   step3Suffix: '.',
   step4: 'Ziehe die heruntergeladene Datei in den Rahmen oben.',
   footerDisclaimer: 'Inoffizielles Community-Projekt · Nicht mit Garmin Ltd. verbunden.',
-  footerExportInfo: '1080 × 1920 Story-Export · ZIP-fähig',
   languageSwitchAria: 'Sprache wählen',
 
   slidesNavAria: 'Wrapped-Folien',
@@ -451,14 +448,11 @@ const DE: Translations = {
 const EN: Translations = {
   edition: 'Edition',
   localProcessing: 'Local browser processing · Zero data uploaded',
-  eyebrowRecap: '01 — Annual Activity Recap',
+  eyebrowRecap: '01 · Annual Activity Recap',
   headlinePrefix: 'Your',
   headlineSuffix: 'in motion.',
   leadCopy:
-    'Turn your raw Garmin Connect activity export into 13 high-contrast story cards — covering streaks, climbs, running pace, monthly rhythm, and places explored. Everything stays strictly on your device.',
-  specScreens: 'Screens',
-  specExportFormat: 'Export Format',
-  specServerUploads: 'Server Uploads',
+    'Get a personal recap of your Garmin year with valuable insights into your activities. Everything stays strictly on your device.',
   inputLabel: 'Input // Activities.csv',
   dropRelease: 'Release to analyze',
   dropPrompt: 'Drop your Garmin CSV',
@@ -470,16 +464,18 @@ const EN: Translations = {
   errNoActivities: 'No activities were found in that CSV file.',
   errParseFailed: 'Failed to parse file.',
   howToExport: 'How to export from Garmin Connect',
-  step1Prefix: 'Open',
+  step1Prefix: 'Open the',
   step1Link: 'Garmin Connect Activities',
-  step1Suffix: 'in a desktop browser.',
+  step1Suffix: 'page in a desktop browser.',
+  step1ImportantLabel: 'Important:',
+  step1ImportantText:
+    'If you are using a smartphone, request the desktop version of the page, otherwise the export option will not be available.',
   step2: 'Scroll down to January 1 so Garmin loads the full year.',
   step3Prefix: 'Click',
   step3Strong: 'Export CSV',
   step3Suffix: 'in the top-right corner.',
   step4: 'Drop the downloaded file into the frame above.',
   footerDisclaimer: 'Unofficial community project · Not affiliated with Garmin Ltd.',
-  footerExportInfo: '1080 × 1920 Story Export · ZIP Ready',
   languageSwitchAria: 'Select language',
 
   slidesNavAria: 'Wrapped slides',
