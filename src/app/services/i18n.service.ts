@@ -5,11 +5,11 @@ export type AppLanguage = 'de' | 'en';
 export interface Translations {
   // Upload page
   edition: string;
-  localProcessing: string;
   eyebrowRecap: string;
   headlinePrefix: string;
   headlineSuffix: string;
   leadCopy: string;
+  privacyNote: string;
   inputLabel: string;
   dropRelease: string;
   dropPrompt: string;
@@ -209,12 +209,13 @@ export interface Translations {
 
 const DE: Translations = {
   edition: 'Ausgabe',
-  localProcessing: 'Lokal im Browser · Kein Upload',
   eyebrowRecap: '01 · Jahresrückblick',
   headlinePrefix: 'Dein',
   headlineSuffix: 'in Bewegung.',
   leadCopy:
-    'Erstelle einen persönlichen Rückblick auf dein Garmin-Jahr mit wertvollen Insights zu deinen Aktivitäten. Alles bleibt ausschließlich auf deinem Gerät.',
+    'Erstelle einen persönlichen Rückblick auf dein Garmin-Jahr mit wertvollen Insights zu deinen Aktivitäten.',
+  privacyNote:
+    'Die Datei mit deinen Aktivitäten wird nirgendwo hochgeladen. Die Auswertung findet ausschließlich auf deinem Gerät statt.',
   inputLabel: 'Eingabe // Activities.csv',
   dropRelease: 'Zum Analysieren loslassen',
   dropPrompt: 'Garmin-CSV hier ablegen',
@@ -236,7 +237,7 @@ const DE: Translations = {
   step3Prefix: 'Klicke oben rechts auf',
   step3Strong: 'CSV exportieren',
   step3Suffix: '.',
-  step4: 'Ziehe die heruntergeladene Datei in den Rahmen oben.',
+  step4: 'Ziehe die heruntergeladene Datei in den Rahmen oben oder nutze den Button oben, um die Datei auszuwählen.',
   footerDisclaimer: 'Inoffizielles Community-Projekt · Nicht mit Garmin Ltd. verbunden.',
   languageSwitchAria: 'Sprache wählen',
 
@@ -447,12 +448,13 @@ const DE: Translations = {
 
 const EN: Translations = {
   edition: 'Edition',
-  localProcessing: 'Local browser processing · Zero data uploaded',
   eyebrowRecap: '01 · Annual Activity Recap',
   headlinePrefix: 'Your',
   headlineSuffix: 'in motion.',
   leadCopy:
-    'Get a personal recap of your Garmin year with valuable insights into your activities. Everything stays strictly on your device.',
+    'Get a personal recap of your Garmin year with valuable insights into your activities.',
+  privacyNote:
+    'The file with your activities is never uploaded anywhere. Analysis happens exclusively on your device.',
   inputLabel: 'Input // Activities.csv',
   dropRelease: 'Release to analyze',
   dropPrompt: 'Drop your Garmin CSV',
@@ -474,7 +476,7 @@ const EN: Translations = {
   step3Prefix: 'Click',
   step3Strong: 'Export CSV',
   step3Suffix: 'in the top-right corner.',
-  step4: 'Drop the downloaded file into the frame above.',
+  step4: 'Drop the downloaded file into the frame above or use the button above to select the file.',
   footerDisclaimer: 'Unofficial community project · Not affiliated with Garmin Ltd.',
   languageSwitchAria: 'Select language',
 

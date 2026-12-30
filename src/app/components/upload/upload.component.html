@@ -47,11 +47,7 @@
         </span>
       </div>
 
-      <div class="flex items-center gap-4">
-        <p class="hidden sm:block font-mono-tech text-xs tracking-[0.06em] text-white/65">
-          {{ tr.localProcessing }}
-        </p>
-
+      <div class="flex items-center">
         <!-- DE / EN Toggle matching Wrapped header -->
         <div
           role="group"
@@ -97,6 +93,23 @@
 
         <p class="lead-copy text-base sm:text-lg text-white/75 max-w-[46ch]">
           {{ tr.leadCopy }}
+        </p>
+
+        <p class="pt-1 flex items-start gap-2.5 text-sm text-white/70 max-w-[46ch]">
+          <svg
+            class="w-4 h-4 text-orange-400 shrink-0 mt-0.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>{{ tr.privacyNote }}</span>
         </p>
       </section>
 
