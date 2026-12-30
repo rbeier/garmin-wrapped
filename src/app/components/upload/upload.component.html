@@ -2,8 +2,10 @@
 @let currentLang = i18n.lang();
 @let errMsg = getErrorMessage();
 
-<div class="upload-shell relative min-h-screen w-full overflow-x-clip flex flex-col justify-between">
-  <!-- Subtle topographic contour lines background -->
+<div
+  class="upload-shell relative min-h-screen w-full overflow-x-clip flex flex-col justify-between bg-gradient-to-br from-[#191411] via-[#0c0f0e] to-[#070908] text-white"
+>
+  <!-- Topographic contour lines matching the final Recap poster -->
   <svg
     class="topo-bg pointer-events-none fixed inset-0 w-full h-full"
     viewBox="0 0 1440 900"
@@ -11,50 +13,57 @@
     fill="none"
     aria-hidden="true"
   >
-    <g stroke="#111312" stroke-opacity="0.065" stroke-width="1.2">
-      <path d="M-80 760 C 180 650, 320 820, 560 720 C 780 630, 950 510, 1210 560 C 1340 585, 1440 530, 1540 490" />
-      <path d="M-80 680 C 160 570, 340 730, 570 630 C 800 530, 960 410, 1220 465 C 1350 490, 1450 440, 1540 400" />
-      <path d="M-60 590 C 190 480, 350 630, 590 535 C 830 440, 980 315, 1240 370 C 1365 395, 1455 345, 1540 310" />
-      <path d="M-40 495 C 220 390, 390 520, 620 435 C 860 345, 1020 225, 1265 275 C 1380 300, 1460 250, 1540 220" />
-      <path d="M120 385 C 340 300, 480 405, 690 330 C 900 255, 1060 145, 1300 185 C 1410 205, 1475 160, 1540 135" />
-      <path d="M360 265 C 530 205, 660 280, 840 215 C 1010 155, 1140 75, 1360 105" />
-      <ellipse cx="1140" cy="240" rx="220" ry="96" transform="rotate(-14 1140 240)" />
-      <ellipse cx="1140" cy="240" rx="145" ry="60" transform="rotate(-14 1140 240)" />
-      <ellipse cx="1140" cy="240" rx="72" ry="28" transform="rotate(-14 1140 240)" />
+    <g stroke="#ffffff" stroke-opacity="0.055" stroke-width="1.2">
+      <path d="M-80 770 C 180 660, 320 830, 560 730 C 780 640, 950 520, 1210 570 C 1340 595, 1440 540, 1540 500" />
+      <path d="M-80 690 C 160 580, 340 740, 570 640 C 800 540, 960 420, 1220 475 C 1350 500, 1450 450, 1540 410" />
+      <path d="M-60 600 C 190 490, 350 640, 590 545 C 830 450, 980 325, 1240 380 C 1365 405, 1455 355, 1540 320" />
+      <path d="M-40 505 C 220 400, 390 530, 620 445 C 860 355, 1020 235, 1265 285 C 1380 310, 1460 260, 1540 230" />
+      <path d="M120 395 C 340 310, 480 415, 690 340 C 900 265, 1060 155, 1300 195 C 1410 215, 1475 170, 1540 145" />
+    </g>
+    <g stroke="#fb923c" stroke-opacity="0.14" stroke-width="1.2">
+      <ellipse cx="1180" cy="210" rx="240" ry="104" transform="rotate(-14 1180 210)" />
+      <ellipse cx="1180" cy="210" rx="158" ry="66" transform="rotate(-14 1180 210)" />
+      <ellipse cx="1180" cy="210" rx="78" ry="30" transform="rotate(-14 1180 210)" />
     </g>
   </svg>
 
+  <!-- Subtle top-right ambient radial glow -->
+  <div
+    class="pointer-events-none fixed -top-32 right-0 h-[420px] w-[420px] rounded-full bg-orange-500/10 blur-3xl"
+    aria-hidden="true"
+  ></div>
+
   <!-- Editorial Masthead -->
-  <header class="relative z-10 w-full border-b border-[#111312]/15">
+  <header class="relative z-10 w-full border-b border-white/10">
     <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <span class="inline-block w-2.5 h-2.5 bg-[#c2410c]" aria-hidden="true"></span>
-        <span class="font-mono-tech text-xs font-bold tracking-[0.16em] uppercase text-[#111312]">
+        <span class="inline-block w-2.5 h-2.5 bg-[#f97316]" aria-hidden="true"></span>
+        <span class="font-mono-tech text-xs font-bold tracking-[0.18em] uppercase text-white/90">
           Garmin Wrapped
         </span>
-        <span class="text-[#111312]/30" aria-hidden="true">/</span>
-        <span class="font-mono-tech text-xs font-medium tracking-[0.12em] uppercase text-[#4a4d49]">
+        <span class="text-white/25" aria-hidden="true">/</span>
+        <span class="font-mono-tech text-xs font-medium tracking-[0.12em] uppercase text-white/65">
           {{ tr.edition }} {{ targetYear }}
         </span>
       </div>
 
       <div class="flex items-center gap-4">
-        <p class="hidden sm:block font-mono-tech text-xs tracking-[0.06em] text-[#4a4d49]">
+        <p class="hidden sm:block font-mono-tech text-xs tracking-[0.06em] text-white/65">
           {{ tr.localProcessing }}
         </p>
 
-        <!-- Crisp Editorial DE / EN Toggle -->
+        <!-- DE / EN Toggle matching Wrapped header -->
         <div
           role="group"
           [attr.aria-label]="tr.languageSwitchAria"
-          class="inline-flex border border-[#111312] bg-[#faf8f3]"
+          class="inline-flex rounded-full bg-white/[0.06] border border-white/15 p-0.5"
         >
           <button
             type="button"
             (click)="setLanguage('de')"
             [attr.aria-pressed]="currentLang === 'de'"
-            class="min-w-[40px] min-h-[32px] px-2.5 py-1 font-mono-tech text-xs font-bold tracking-[0.12em] transition-colors"
-            [class]="currentLang === 'de' ? 'bg-[#111312] text-[#faf8f3]' : 'text-[#111312] hover:bg-[#111312]/10'"
+            class="min-w-[38px] min-h-[30px] px-2.5 py-1 rounded-full font-mono-tech text-xs font-bold tracking-[0.1em] transition-colors"
+            [class]="currentLang === 'de' ? 'bg-white text-[#0c0f0e]' : 'text-white/75 hover:text-white'"
           >
             DE
           </button>
@@ -62,8 +71,8 @@
             type="button"
             (click)="setLanguage('en')"
             [attr.aria-pressed]="currentLang === 'en'"
-            class="min-w-[40px] min-h-[32px] px-2.5 py-1 font-mono-tech text-xs font-bold tracking-[0.12em] border-l border-[#111312] transition-colors"
-            [class]="currentLang === 'en' ? 'bg-[#111312] text-[#faf8f3]' : 'text-[#111312] hover:bg-[#111312]/10'"
+            class="min-w-[38px] min-h-[30px] px-2.5 py-1 rounded-full font-mono-tech text-xs font-bold tracking-[0.1em] transition-colors"
+            [class]="currentLang === 'en' ? 'bg-white text-[#0c0f0e]' : 'text-white/75 hover:text-white'"
           >
             EN
           </button>
@@ -76,89 +85,100 @@
   <div class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex items-center">
     <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
       <!-- Left: Poster Headline -->
-      <section class="lg:col-span-7 space-y-5 lg:pt-2">
-        <p class="font-mono-tech text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
+      <section class="lg:col-span-7 space-y-5 lg:pt-3">
+        <p class="font-mono-tech text-xs font-bold uppercase tracking-[0.2em] text-orange-300">
           {{ tr.eyebrowRecap }}
         </p>
 
-        <h1 class="display-title font-bold tracking-[-0.035em] text-[#111312]">
-          {{ tr.headlinePrefix }} <span class="text-[#c2410c]">{{ targetYear }}</span>,<br />
+        <h1 class="display-title font-bold tracking-[-0.035em] text-white">
+          {{ tr.headlinePrefix }} <span class="upload-year tabular-nums">{{ targetYear }}</span>,<br />
           {{ tr.headlineSuffix }}
         </h1>
 
-        <p class="lead-copy text-base sm:text-lg text-[#373a36] max-w-[46ch]">
+        <p class="lead-copy text-base sm:text-lg text-white/75 max-w-[46ch]">
           {{ tr.leadCopy }}
         </p>
       </section>
 
-      <!-- Right: Tactile Drop Surface + Manual Instructions -->
+      <!-- Right: Obsidian Poster Drop Card + Manual Instructions -->
       <div class="lg:col-span-5 space-y-6">
         <section
           aria-labelledby="upload-card-heading"
-          class="drop-card bg-[#faf8f3] border-[1.5px] transition-colors duration-150"
-          [class]="isDragging() ? 'border-[#c2410c] bg-[#fff4ed]' : 'border-[#111312]'"
+          class="upload-poster relative overflow-hidden rounded-3xl transition-all duration-150"
+          [class.upload-poster-dragging]="isDragging()"
           (dragover)="onDragOver($event)"
           (dragleave)="onDragLeave($event)"
           (drop)="onDrop($event)"
         >
-          <!-- Instrument header bar -->
-          <div class="px-5 py-3 border-b border-[#111312]/15 flex items-center justify-between gap-2">
-            <span class="font-mono-tech text-[11px] font-bold uppercase tracking-[0.14em] text-[#4a4d49]">
-              {{ tr.inputLabel }}
-            </span>
-            <span class="font-mono-tech text-[11px] font-medium text-[#4a4d49]">
-              DE · EN
-            </span>
-          </div>
+          <!-- Top editorial orange accent bar -->
+          <div class="upload-accent-bar h-1 w-full" aria-hidden="true"></div>
 
-          <div class="p-6 sm:p-7 space-y-6">
-            <div class="space-y-2">
-              <h2 id="upload-card-heading" class="text-2xl font-bold tracking-tight text-[#111312]">
-                @if (isDragging()) {
-                  {{ tr.dropRelease }}
-                } @else {
-                  {{ tr.dropPrompt }}
-                }
-              </h2>
-              <p class="text-sm text-[#4a4d49]">
-                {{ tr.dropHint }}
-              </p>
-            </div>
+          <!-- Soft top-right ambient glow inside poster -->
+          <div
+            class="pointer-events-none absolute -top-24 -right-20 h-56 w-56 rounded-full bg-orange-500/15 blur-3xl"
+            aria-hidden="true"
+          ></div>
 
-            <div class="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                (click)="fileInput.click()"
-                class="cta-btn min-h-[48px] px-6 py-3 bg-[#111312] hover:bg-[#c2410c] text-[#faf8f3] font-bold text-sm tracking-wide inline-flex items-center gap-3 transition-colors duration-150"
-              >
-                <span>{{ tr.chooseFile }}</span>
-                <span class="font-mono-tech text-base leading-none" aria-hidden="true">→</span>
-              </button>
-
-              <span class="font-mono-tech text-xs text-[#4a4d49]">
-                {{ tr.csvOnly }}
+          <div class="relative">
+            <!-- Instrument header bar -->
+            <div class="px-6 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
+              <span class="font-mono-tech text-[11px] font-bold uppercase tracking-[0.16em] text-white/65">
+                {{ tr.inputLabel }}
+              </span>
+              <span class="font-mono-tech text-[11px] font-semibold text-orange-300/90">
+                DE · EN
               </span>
             </div>
 
-            <input
-              #fileInput
-              id="garmin-csv-input"
-              type="file"
-              accept=".csv"
-              class="visually-hidden"
-              [attr.aria-label]="tr.chooseFileAria"
-              (change)="onFileSelected($event)"
-            />
-
-            @if (errMsg) {
-              <div
-                role="alert"
-                class="flex items-start gap-2.5 p-3.5 bg-[#fff1f0] border border-[#b91c1c] text-[#991b1b] text-sm font-medium"
-              >
-                <span class="font-mono-tech font-bold shrink-0" aria-hidden="true">!</span>
-                <span>{{ errMsg }}</span>
+            <div class="p-6 sm:p-7 space-y-6">
+              <div class="space-y-2">
+                <h2 id="upload-card-heading" class="text-2xl font-bold tracking-tight text-white">
+                  @if (isDragging()) {
+                    {{ tr.dropRelease }}
+                  } @else {
+                    {{ tr.dropPrompt }}
+                  }
+                </h2>
+                <p class="text-sm text-white/70">
+                  {{ tr.dropHint }}
+                </p>
               </div>
-            }
+
+              <div class="flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  (click)="fileInput.click()"
+                  class="cta-btn min-h-[48px] px-6 py-3 rounded-2xl bg-[#f97316] hover:bg-[#fb923c] text-[#0c0f0e] font-bold text-sm tracking-wide inline-flex items-center gap-3 transition-colors duration-150"
+                >
+                  <span>{{ tr.chooseFile }}</span>
+                  <span class="font-mono-tech text-base leading-none" aria-hidden="true">→</span>
+                </button>
+
+                <span class="font-mono-tech text-xs text-white/60">
+                  {{ tr.csvOnly }}
+                </span>
+              </div>
+
+              <input
+                #fileInput
+                id="garmin-csv-input"
+                type="file"
+                accept=".csv"
+                class="visually-hidden"
+                [attr.aria-label]="tr.chooseFileAria"
+                (change)="onFileSelected($event)"
+              />
+
+              @if (errMsg) {
+                <div
+                  role="alert"
+                  class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-red-950/60 border border-red-400/50 text-red-200 text-sm font-medium"
+                >
+                  <span class="font-mono-tech font-bold shrink-0 text-red-300" aria-hidden="true">!</span>
+                  <span>{{ errMsg }}</span>
+                </div>
+              }
+            </div>
           </div>
         </section>
 
@@ -166,39 +186,39 @@
         <section aria-labelledby="export-steps-heading" class="pt-1">
           <h2
             id="export-steps-heading"
-            class="font-mono-tech text-xs font-bold uppercase tracking-[0.14em] text-[#111312] mb-3"
+            class="font-mono-tech text-[11px] font-bold uppercase tracking-[0.18em] text-orange-300 mb-3"
           >
             {{ tr.howToExport }}
           </h2>
 
-          <ol class="divide-y divide-[#111312]/12 border-t border-b border-[#111312]/15 text-sm text-[#2d302c]">
-            <li class="py-2.5 flex items-baseline gap-3.5">
-              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">01</span>
+          <ol class="divide-y divide-white/10 border-t border-b border-white/15 text-sm text-white/75">
+            <li class="py-3 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-orange-400 shrink-0">01</span>
               <span>
                 {{ tr.step1Prefix }}
                 <a
                   href="https://connect.garmin.com/modern/activities"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="font-bold text-[#111312] underline decoration-[#c2410c] decoration-2 underline-offset-4 hover:text-[#c2410c]"
+                  class="font-semibold text-white underline decoration-orange-400 decoration-2 underline-offset-4 hover:text-orange-200"
                 >
                   {{ tr.step1Link }}
                 </a>
                 {{ tr.step1Suffix }}<br />
-                <strong class="text-[#111312]">{{ tr.step1ImportantLabel }}</strong>
+                <strong class="text-white">{{ tr.step1ImportantLabel }}</strong>
                 {{ tr.step1ImportantText }}
               </span>
             </li>
-            <li class="py-2.5 flex items-baseline gap-3.5">
-              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">02</span>
+            <li class="py-3 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-orange-400 shrink-0">02</span>
               <span>{{ tr.step2 }}</span>
             </li>
-            <li class="py-2.5 flex items-baseline gap-3.5">
-              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">03</span>
-              <span>{{ tr.step3Prefix }} <strong>{{ tr.step3Strong }}</strong>{{ tr.step3Suffix }}</span>
+            <li class="py-3 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-orange-400 shrink-0">03</span>
+              <span>{{ tr.step3Prefix }} <strong class="text-white">{{ tr.step3Strong }}</strong>{{ tr.step3Suffix }}</span>
             </li>
-            <li class="py-2.5 flex items-baseline gap-3.5">
-              <span class="font-mono-tech text-xs font-bold text-[#c2410c] shrink-0">04</span>
+            <li class="py-3 flex items-baseline gap-3.5">
+              <span class="font-mono-tech text-xs font-bold text-orange-400 shrink-0">04</span>
               <span>{{ tr.step4 }}</span>
             </li>
           </ol>
@@ -208,9 +228,10 @@
   </div>
 
   <!-- Minimal Colophon Footer -->
-  <footer class="relative z-10 w-full border-t border-[#111312]/15">
-    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[#4a4d49]">
+  <footer class="relative z-10 w-full border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-white/60">
       <span>{{ tr.footerDisclaimer }}</span>
+      <span class="text-orange-300/90 font-semibold uppercase tracking-[0.16em]">#GarminWrapped</span>
     </div>
   </footer>
 </div>

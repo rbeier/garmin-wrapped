@@ -244,7 +244,7 @@ const DE: Translations = {
   goToSlideAria: (i, total, title) => `Zu Folie ${i} von ${total} wechseln: ${title}`,
   replay: 'Nochmal',
   replayAria: 'Von Folie 1 neu starten',
-  downloadAll: 'Alle laden',
+  downloadAll: 'Alle herunterladen',
   downloadAllAria: 'Alle Folien als 9:16-Smartphone-Story-PNGs im ZIP-Archiv herunterladen',
   exportingProgress: (current, total) => `Exportiere ${current}/${total}…`,
   saveStory: 'Story sichern',

@@ -8,7 +8,7 @@ import { Activity } from './types/Activity';
   imports: [UploadComponent, WrappedContainerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="min-h-screen w-full bg-[#f3efe6] text-[#111312]">
+    <main class="min-h-screen w-full bg-[#0c0f0e] text-white">
       @if (!activities()) {
         <app-upload (activitiesLoaded)="onActivitiesLoaded($event)" />
       } @else {

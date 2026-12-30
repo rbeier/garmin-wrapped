@@ -11,8 +11,8 @@ body {
   font-family: var(--font-display);
   line-height: 1.5;
   text-align: start;
-  background-color: #f3efe6;
-  color: #111312;
+  background-color: #0c0f0e;
+  color: #ffffff;
 }
 
 .font-mono-tech {
@@ -32,7 +32,7 @@ body {
 }
 
 :where(a:any-link, button):focus-visible {
-  outline: 3px solid #c2410c;
+  outline: 3px solid #fb923c;
   outline-offset: 3px;
 }
 
