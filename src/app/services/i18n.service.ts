@@ -10,12 +10,10 @@ export interface Translations {
   headlineSuffix: string;
   leadCopy: string;
   privacyNote: string;
-  inputLabel: string;
   dropRelease: string;
   dropPrompt: string;
   dropHint: string;
   chooseFile: string;
-  csvOnly: string;
   chooseFileAria: string;
   errNotCsv: string;
   errNoActivities: string;
@@ -216,12 +214,10 @@ const DE: Translations = {
     'Erstelle einen persönlichen Rückblick auf dein Garmin-Jahr mit wertvollen Insights zu deinen Aktivitäten.',
   privacyNote:
     'Die Datei mit deinen Aktivitäten wird nirgendwo hochgeladen. Die Auswertung findet ausschließlich auf deinem Gerät statt.',
-  inputLabel: 'Eingabe // Activities.csv',
   dropRelease: 'Zum Analysieren loslassen',
   dropPrompt: 'Garmin-CSV hier ablegen',
   dropHint: 'Datei direkt in diesen Rahmen ziehen oder vom Gerät auswählen.',
   chooseFile: 'CSV-Datei auswählen',
-  csvOnly: 'Nur .csv',
   chooseFileAria: 'Garmin Activities CSV-Datei auswählen',
   errNotCsv: 'Bitte wähle eine .csv-Datei aus Garmin Connect.',
   errNoActivities: 'In dieser CSV-Datei wurden keine Aktivitäten gefunden.',
@@ -455,12 +451,10 @@ const EN: Translations = {
     'Get a personal recap of your Garmin year with valuable insights into your activities.',
   privacyNote:
     'The file with your activities is never uploaded anywhere. Analysis happens exclusively on your device.',
-  inputLabel: 'Input // Activities.csv',
   dropRelease: 'Release to analyze',
   dropPrompt: 'Drop your Garmin CSV',
   dropHint: 'Drag a file straight into this frame or pick it from disk.',
   chooseFile: 'Choose CSV file',
-  csvOnly: '.csv only',
   chooseFileAria: 'Choose Garmin Activities CSV file',
   errNotCsv: 'Please choose a .csv file exported from Garmin Connect.',
   errNoActivities: 'No activities were found in that CSV file.',

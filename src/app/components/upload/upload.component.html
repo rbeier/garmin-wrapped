@@ -132,66 +132,50 @@
             aria-hidden="true"
           ></div>
 
-          <div class="relative">
-            <!-- Instrument header bar -->
-            <div class="px-6 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
-              <span class="font-mono-tech text-[11px] font-bold uppercase tracking-[0.16em] text-white/65">
-                {{ tr.inputLabel }}
-              </span>
-              <span class="font-mono-tech text-[11px] font-semibold text-orange-300/90">
-                DE · EN
-              </span>
+          <div class="relative p-6 sm:p-7 space-y-6">
+            <div class="space-y-2">
+              <h2 id="upload-card-heading" class="text-2xl font-bold tracking-tight text-white">
+                @if (isDragging()) {
+                  {{ tr.dropRelease }}
+                } @else {
+                  {{ tr.dropPrompt }}
+                }
+              </h2>
+              <p class="text-sm text-white/70">
+                {{ tr.dropHint }}
+              </p>
             </div>
 
-            <div class="p-6 sm:p-7 space-y-6">
-              <div class="space-y-2">
-                <h2 id="upload-card-heading" class="text-2xl font-bold tracking-tight text-white">
-                  @if (isDragging()) {
-                    {{ tr.dropRelease }}
-                  } @else {
-                    {{ tr.dropPrompt }}
-                  }
-                </h2>
-                <p class="text-sm text-white/70">
-                  {{ tr.dropHint }}
-                </p>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  (click)="fileInput.click()"
-                  class="cta-btn min-h-[48px] px-6 py-3 rounded-2xl bg-[#f97316] hover:bg-[#fb923c] text-[#0c0f0e] font-bold text-sm tracking-wide inline-flex items-center gap-3 transition-colors duration-150"
-                >
-                  <span>{{ tr.chooseFile }}</span>
-                  <span class="font-mono-tech text-base leading-none" aria-hidden="true">→</span>
-                </button>
-
-                <span class="font-mono-tech text-xs text-white/60">
-                  {{ tr.csvOnly }}
-                </span>
-              </div>
-
-              <input
-                #fileInput
-                id="garmin-csv-input"
-                type="file"
-                accept=".csv"
-                class="visually-hidden"
-                [attr.aria-label]="tr.chooseFileAria"
-                (change)="onFileSelected($event)"
-              />
-
-              @if (errMsg) {
-                <div
-                  role="alert"
-                  class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-red-950/60 border border-red-400/50 text-red-200 text-sm font-medium"
-                >
-                  <span class="font-mono-tech font-bold shrink-0 text-red-300" aria-hidden="true">!</span>
-                  <span>{{ errMsg }}</span>
-                </div>
-              }
+            <div>
+              <button
+                type="button"
+                (click)="fileInput.click()"
+                class="cta-btn min-h-[48px] px-6 py-3 rounded-2xl bg-[#f97316] hover:bg-[#fb923c] text-[#0c0f0e] font-bold text-sm tracking-wide inline-flex items-center gap-3 transition-colors duration-150"
+              >
+                <span>{{ tr.chooseFile }}</span>
+                <span class="font-mono-tech text-base leading-none" aria-hidden="true">→</span>
+              </button>
             </div>
+
+            <input
+              #fileInput
+              id="garmin-csv-input"
+              type="file"
+              accept=".csv"
+              class="visually-hidden"
+              [attr.aria-label]="tr.chooseFileAria"
+              (change)="onFileSelected($event)"
+            />
+
+            @if (errMsg) {
+              <div
+                role="alert"
+                class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-red-950/60 border border-red-400/50 text-red-200 text-sm font-medium"
+              >
+                <span class="font-mono-tech font-bold shrink-0 text-red-300" aria-hidden="true">!</span>
+                <span>{{ errMsg }}</span>
+              </div>
+            }
           </div>
         </section>
 
